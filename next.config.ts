@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.resolve(__dirname),
 
+  experimental: {
+    agentUpgrade: "security",
+  },
+
   async redirects() {
     return [
       {
