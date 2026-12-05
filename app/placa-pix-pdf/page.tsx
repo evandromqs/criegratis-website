@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 import { Download, QrCode } from "lucide-react";
+import { buildPixPayload, isPixPayload, normalizePixKey, parsePixPayloadKey } from "@/lib/pix";
 
 type TemaKey = "azul" | "verde" | "preto";
 
@@ -70,7 +71,7 @@ function drawRoundedRect(
 }
 
 function generateRoundedQrDataUrl(text: string, primaryHex: string): string {
-  const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+  const qr = QRCode.create(text, { errorCorrectionLevel: "Q" });
   const size = qr.modules.size;
   const margin = 2;
   const canvasSize = 1000;
@@ -138,21 +139,54 @@ function generateRoundedQrDataUrl(text: string, primaryHex: string): string {
   return canvas.toDataURL("image/png");
 }
 
+/** Reduz a fonte até o texto caber na largura máxima (mm). */
+function fitFontSize(
+  doc: jsPDF,
+  text: string,
+  maxWidth: number,
+  startSize: number,
+  minSize = 12
+): number {
+  let size = startSize;
+  doc.setFontSize(size);
+  while (size > minSize && doc.getTextWidth(text) > maxWidth) {
+    size -= 1;
+    doc.setFontSize(size);
+  }
+  return size;
+}
+
 export default function PlacaPixPdfPage() {
   const [nome, setNome] = useState("");
   const [chave, setChave] = useState("");
+  const [cidade, setCidade] = useState("SAO PAULO");
   const [banco, setBanco] = useState("");
   const [mensagem, setMensagem] = useState("Aponte a câmera do seu celular para pagar");
   const [tema, setTema] = useState<TemaKey>("azul");
   const [gerando, setGerando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chave.trim()) return;
+    const chaveLimpa = chave.trim();
+    if (!chaveLimpa) return;
+
     setGerando(true);
+    setErro(null);
     try {
       const theme = TEMAS[tema];
-      const qrDataUrl = generateRoundedQrDataUrl(chave.trim(), theme.hex);
+      const payload = isPixPayload(chaveLimpa)
+        ? chaveLimpa
+        : buildPixPayload({
+            key: chaveLimpa,
+            name: nome,
+            city: cidade,
+            // Mantém a placa com valor livre para o cliente digitar.
+          });
+      const qrDataUrl = generateRoundedQrDataUrl(payload, theme.hex);
+      const chaveExibida = isPixPayload(chaveLimpa)
+        ? parsePixPayloadKey(chaveLimpa) ?? "PIX COPIA E COLA"
+        : normalizePixKey(chaveLimpa);
       const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
 
       // Moldura externa sutil para corte/impressão limpa em A4
@@ -186,7 +220,7 @@ export default function PlacaPixPdfPage() {
       const nomeTexto = nome.trim() || "Recebedor";
       doc.setTextColor(15, 23, 42);
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(nomeTexto.length > 26 ? 28 : nomeTexto.length > 18 ? 34 : 42);
+      fitFontSize(doc, nomeTexto, 186, 42, 20);
       doc.text(nomeTexto, 105, 78, { align: "center" });
 
       // Banco / instituição opcional em badge estilizado e de fácil leitura
@@ -199,7 +233,7 @@ export default function PlacaPixPdfPage() {
         doc.roundedRect(105 - pillWidth / 2, 85, pillWidth, 14.5, 7.25, 7.25, "FD");
 
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(22);
+        fitFontSize(doc, bancoTexto, pillWidth - 16, 22, 12);
         doc.setTextColor(...theme.darkText);
         doc.text(bancoTexto, 105, 95.5, { align: "center" });
       }
@@ -227,15 +261,15 @@ export default function PlacaPixPdfPage() {
       doc.text("CHAVE PIX", 105, chaveBoxTop + 12.5, { align: "center" });
 
       // Valor da Chave Pix em tamanho grande e destacado
-      const chaveTexto = chave.trim();
+      const chaveTexto = chaveExibida;
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(chaveTexto.length > 32 ? 20 : chaveTexto.length > 24 ? 24 : 29);
+      fitFontSize(doc, chaveTexto, 174, 29, 16);
       doc.setTextColor(15, 23, 42);
       doc.text(chaveTexto, 105, chaveBoxTop + 27, { align: "center" });
 
       // Instrução no rodapé em tamanho ampliado
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(24);
+      fitFontSize(doc, mensagem.trim(), 180, 24, 14);
       doc.setTextColor(15, 23, 42);
       doc.text(mensagem.trim(), 105, chaveBoxTop + 48, { align: "center" });
 
@@ -248,6 +282,9 @@ export default function PlacaPixPdfPage() {
       doc.text("criegratis.com.br • Gerador Gratuito de Placa Pix", 105, 291, { align: "center" });
 
       doc.save("placa-pix-criegratis.pdf");
+    } catch (err) {
+      console.error("Erro ao gerar a placa Pix:", err);
+      setErro("Não foi possível gerar o PDF. Confira a chave Pix e tente novamente.");
     } finally {
       setGerando(false);
     }
@@ -273,6 +310,7 @@ export default function PlacaPixPdfPage() {
             type="text"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
+            maxLength={40}
             placeholder="Ex: Padaria Central LTDA"
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm"
           />
@@ -284,7 +322,22 @@ export default function PlacaPixPdfPage() {
             required
             value={chave}
             onChange={(e) => setChave(e.target.value)}
-            placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+            placeholder="CPF, CNPJ, e-mail, telefone, chave aleatória ou código copia e cola"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm"
+          />
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            Geramos um BR Code pagável pelos apps de banco. CPF/CNPJ com pontos e telefone com parênteses são normalizados automaticamente. Também aceita o código Pix copia e cola completo.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-1">Cidade do Recebedor</label>
+          <input
+            type="text"
+            value={cidade}
+            onChange={(e) => setCidade(e.target.value)}
+            maxLength={15}
+            required
+            placeholder="Ex: SAO PAULO"
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm"
           />
         </div>
@@ -304,9 +357,16 @@ export default function PlacaPixPdfPage() {
             type="text"
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value)}
+            maxLength={60}
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm"
           />
         </div>
+
+        {erro && (
+          <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+            {erro}
+          </p>
+        )}
 
         <div>
           <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Cor da Placa</label>

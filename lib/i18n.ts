@@ -259,9 +259,9 @@ export const INTERNATIONAL_SHOWCASE_TOOLS: InternationalToolItem[] = [
       en: "QR Code Generator",
     },
     description: {
-      pt: "Crie QR Codes estáticos em alta definição para sites, Wi-Fi e links que nunca expiram.",
-      es: "Crea códigos QR estáticos en alta definición para sitios web, Wi-Fi y enlaces que nunca vencen.",
-      en: "Create crisp, high-resolution static QR codes for links, Wi-Fi and text that never expire.",
+      pt: "Crie QR Codes estáticos em alta definição para sites, Wi-Fi, Pix e links que nunca expiram.",
+      es: "Crea códigos QR estáticos en alta definición para sitios web, Wi-Fi, Pix y enlaces que nunca vencen.",
+      en: "Create crisp, high-resolution static QR codes for links, Wi-Fi, Pix and text that never expire.",
     },
     actionText: {
       pt: "Criar QR Code",

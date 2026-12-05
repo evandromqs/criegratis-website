@@ -12,9 +12,7 @@ import {
   Phone,
   Sparkles,
   Code,
-  Share2,
   Send,
-  HelpCircle,
 } from "lucide-react";
 
 const COUNTRY_CODES = [
@@ -67,30 +65,46 @@ export default function WhatsAppLinkTool() {
   const [activeTab, setActiveTab] = useState<"link" | "html">("link");
 
   // Formatação visual do telefone (máscara brasileira inteligente se DDI = 55)
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, "");
-    if (selectedDdi === "55") {
-      if (raw.length <= 2) {
-        setPhone(raw);
-      } else if (raw.length <= 6) {
-        setPhone(`(${raw.slice(0, 2)}) ${raw.slice(2)}`);
-      } else if (raw.length <= 10) {
-        setPhone(`(${raw.slice(0, 2)}) ${raw.slice(2, 6)}-${raw.slice(6)}`);
-      } else {
-        setPhone(`(${raw.slice(0, 2)}) ${raw.slice(2, 7)}-${raw.slice(7, 11)}`);
-      }
-    } else {
-      setPhone(raw);
-    }
+  const rawDigits = phone.replace(/\D/g, "");
+
+  const formatBrazilianPhone = (digits: string) => {
+    const raw = digits.replace(/\D/g, "").slice(0, 11);
+    if (raw.length <= 2) return raw;
+    if (raw.length <= 6) return `(${raw.slice(0, 2)}) ${raw.slice(2)}`;
+    if (raw.length <= 10) return `(${raw.slice(0, 2)}) ${raw.slice(2, 6)}-${raw.slice(6)}`;
+    return `(${raw.slice(0, 2)}) ${raw.slice(2, 7)}-${raw.slice(7)}`;
   };
 
-  const rawDigits = phone.replace(/\D/g, "");
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, "");
+    setPhone(
+      selectedDdi === "55" ? formatBrazilianPhone(raw) : raw.slice(0, 15)
+    );
+  };
+
+  const handleDdiChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextDdi = e.target.value;
+    setSelectedDdi(nextDdi);
+    setPhone(nextDdi === "55" ? formatBrazilianPhone(rawDigits) : rawDigits);
+  };
+
+  const phoneError = useMemo(() => {
+    if (!rawDigits) return null;
+    if (selectedDdi === "55") {
+      return rawDigits.length < 10 || rawDigits.length > 11
+        ? "Informe o DDD e o número (10 dígitos fixo ou 11 celular)."
+        : null;
+    }
+    return rawDigits.length < 6 || rawDigits.length > 15
+      ? "Número inválido para o país selecionado."
+      : null;
+  }, [rawDigits, selectedDdi]);
 
   // Constrói número com DDI completo
   const fullPhoneNumber = useMemo(() => {
-    if (!rawDigits) return "";
+    if (!rawDigits || phoneError) return "";
     return `${selectedDdi}${rawDigits}`;
-  }, [selectedDdi, rawDigits]);
+  }, [selectedDdi, rawDigits, phoneError]);
 
   // Links gerados
   const generatedLink = useMemo(() => {
@@ -157,15 +171,19 @@ export default function WhatsAppLinkTool() {
     };
   }, [generatedLink]);
 
-  const copyToClipboard = (textToCopy: string, type: "link" | "html") => {
+  const copyToClipboard = async (textToCopy: string, type: "link" | "html") => {
     if (!textToCopy) return;
-    navigator.clipboard.writeText(textToCopy);
-    if (type === "link") {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } else {
-      setCopiedHtml(true);
-      setTimeout(() => setCopiedHtml(false), 2000);
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      if (type === "link") {
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      } else {
+        setCopiedHtml(true);
+        setTimeout(() => setCopiedHtml(false), 2000);
+      }
+    } catch {
+      window.prompt("Copie o conteúdo abaixo:", textToCopy);
     }
   };
 
@@ -201,9 +219,13 @@ export default function WhatsAppLinkTool() {
       setCopiedQr(true);
       setTimeout(() => setCopiedQr(false), 2000);
     } catch {
-      navigator.clipboard.writeText(generatedLink);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
+      try {
+        await navigator.clipboard.writeText(generatedLink);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      } catch {
+        window.prompt("Copie o link abaixo:", generatedLink);
+      }
     }
   };
 
@@ -224,7 +246,7 @@ export default function WhatsAppLinkTool() {
               <div className="sm:col-span-5">
                 <select
                   value={selectedDdi}
-                  onChange={(e) => setSelectedDdi(e.target.value)}
+                  onChange={handleDdiChange}
                   className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-emerald-500 focus:outline-none shadow-2xs"
                 >
                   {COUNTRY_CODES.map((c) => (
@@ -241,14 +263,21 @@ export default function WhatsAppLinkTool() {
                   type="tel"
                   value={phone}
                   onChange={handlePhoneChange}
+                  inputMode="tel"
                   placeholder={selectedDdi === "55" ? "(11) 99999-9999" : "Número com código de área"}
                   className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-sm sm:text-base font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:border-emerald-500 focus:outline-none shadow-2xs transition-all"
                 />
               </div>
             </div>
-            <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-              Exemplo Brasil: digite o DDD (ex: 11) seguido dos 9 dígitos do seu celular.
-            </p>
+            {phoneError ? (
+              <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                {phoneError}
+              </p>
+            ) : (
+              <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                Exemplo Brasil: digite o DDD (ex: 11) seguido dos 9 dígitos do celular.
+              </p>
+            )}
           </div>
 
           {/* 2. Mensagem Personalizada */}
@@ -258,15 +287,20 @@ export default function WhatsAppLinkTool() {
                 <MessageSquare className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Mensagem Pré-definida (Opcional)</span>
               </label>
-              <span className="text-[11px] text-slate-500 font-medium">
-                {message.length} caracteres
+              <span
+                className={`text-[11px] font-medium ${
+                  message.length > 900 ? "text-amber-600 dark:text-amber-400" : "text-slate-500"
+                }`}
+              >
+                {message.length}/1000 caracteres
               </span>
             </div>
 
             <textarea
               rows={4}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => setMessage(e.target.value.slice(0, 1000))}
+              maxLength={1000}
               placeholder="Olá! Gostaria de mais informações sobre..."
               className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#0F172A] p-4 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:border-emerald-500 focus:outline-none shadow-2xs resize-none transition-all"
             />

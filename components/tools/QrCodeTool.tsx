@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import QRCode from "qrcode";
+import { buildPixPayload, isPixPayload, normalizePixAmount } from "@/lib/pix";
 import {
   QrCode as QrIcon,
   Link2,
@@ -14,9 +15,6 @@ import {
   Copy,
   Check,
   Palette,
-  Sparkles,
-  Sliders,
-  Maximize2,
 } from "lucide-react";
 
 type QrType = "url" | "text" | "wifi" | "pix" | "email" | "phone";
@@ -29,6 +27,35 @@ const COLOR_PRESETS = [
   { label: "Vermelho Rubi", dark: "#991B1B", light: "#FFFFFF" },
   { label: "Cinza Grafite", dark: "#334155", light: "#F8FAFC" },
 ];
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+function relativeLuminance(hex: string): number {
+  const value = hex.replace("#", "");
+  return [0, 2, 4]
+    .map((i) => parseInt(value.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
+}
+
+function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Escapa os caracteres reservados do formato WIFI: do QR Code. */
+function escapeWifiValue(value: string): string {
+  return value.replace(/([\\;,:"])/g, "\\$1");
+}
+
+/** Garante esquema no link para que a câmera abra o site em vez de mostrar texto. */
+function normalizeUrl(value: string): string {
+  const url = value.trim();
+  if (!url) return "";
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url) || /^(mailto|tel):/i.test(url)) return url;
+  return `https://${url}`;
+}
 
 export default function QrCodeTool() {
   const [activeType, setActiveType] = useState<QrType>("url");
@@ -47,6 +74,7 @@ export default function QrCodeTool() {
   const [pixKey, setPixKey] = useState("");
   const [pixName, setPixName] = useState("");
   const [pixCity, setPixCity] = useState("");
+  const [pixAmount, setPixAmount] = useState("");
 
   // E-mail
   const [emailTo, setEmailTo] = useState("");
@@ -73,32 +101,50 @@ export default function QrCodeTool() {
   const rawQrPayload = useMemo(() => {
     switch (activeType) {
       case "url":
-        return urlValue.trim();
+        return normalizeUrl(urlValue);
 
       case "text":
         return textValue.trim();
 
-      case "wifi":
-        if (!wifiSsid.trim()) return "";
+      case "wifi": {
+        const ssid = wifiSsid.trim();
+        if (!ssid) return "";
         const enc = wifiEncryption === "nopass" ? "nopass" : wifiEncryption;
-        return `WIFI:T:${enc};S:${wifiSsid.trim()};P:${wifiPassword};H:${wifiHidden ? "true" : "false"};;`;
+        const password = enc === "nopass" ? "" : `P:${escapeWifiValue(wifiPassword)};`;
+        const hidden = wifiHidden ? "H:true;" : "";
+        return `WIFI:T:${enc};S:${escapeWifiValue(ssid)};${password}${hidden};`;
+      }
 
-      case "pix":
-        // Payload simples ou chave direta
-        if (!pixKey.trim()) return "";
-        return pixKey.trim();
+      case "pix": {
+        const key = pixKey.trim();
+        if (!key) return "";
+        // Código copia e cola colado: usa exatamente como veio.
+        if (isPixPayload(key)) return key;
+        if (/^000201/i.test(key)) return "";
+        return buildPixPayload({
+          key,
+          name: pixName,
+          city: pixCity,
+          amount: normalizePixAmount(pixAmount),
+        });
+      }
 
-      case "email":
+      case "email": {
         if (!emailTo.trim()) return "";
         const params: string[] = [];
         if (emailSubject) params.push(`subject=${encodeURIComponent(emailSubject)}`);
         if (emailBody) params.push(`body=${encodeURIComponent(emailBody)}`);
         return `mailto:${emailTo.trim()}${params.length > 0 ? `?${params.join("&")}` : ""}`;
+      }
 
-      case "phone":
-        const cleanDigits = phoneNumber.replace(/\D/g, "");
-        if (!cleanDigits) return "";
-        return `tel:+${cleanDigits.startsWith("55") ? cleanDigits : `55${cleanDigits}`}`;
+      case "phone": {
+        const digits = phoneNumber.replace(/\D/g, "").replace(/^0+/, "");
+        if (!digits) return "";
+        // Evita duplicar o +55 se o usuário já digitou o código do país.
+        const national = digits.startsWith("55") && digits.length >= 12 ? digits.slice(2) : digits;
+        if (national.length < 10 || national.length > 11) return "";
+        return `tel:+55${national}`;
+      }
 
       default:
         return "";
@@ -112,11 +158,42 @@ export default function QrCodeTool() {
     wifiEncryption,
     wifiHidden,
     pixKey,
+    pixName,
+    pixCity,
+    pixAmount,
     emailTo,
     emailSubject,
     emailBody,
     phoneNumber,
   ]);
+
+  const phoneDigits = phoneNumber.replace(/\D/g, "").replace(/^0+/, "");
+  const phoneError =
+    activeType === "phone" &&
+    phoneDigits.length > 0 &&
+    !(
+      (phoneDigits.startsWith("55") && phoneDigits.length >= 12 && phoneDigits.length <= 13) ||
+      (phoneDigits.length >= 10 && phoneDigits.length <= 11)
+    )
+      ? "Informe o número com DDD (10 ou 11 dígitos)."
+      : null;
+
+  const pixValidationError =
+    activeType === "pix" &&
+    /^000201/i.test(pixKey.trim()) &&
+    !isPixPayload(pixKey.trim())
+      ? "Código copia e cola inválido. Confira se copiou o código completo."
+      : null;
+
+  const colorError = useMemo(() => {
+    if (!HEX_COLOR.test(darkColor) || !HEX_COLOR.test(lightColor)) {
+      return "Informe cores HEX válidas (ex: #0F172A).";
+    }
+    if (contrastRatio(darkColor, lightColor) < 3) {
+      return "Contraste insuficiente entre o QR Code e o fundo. Escolha cores mais distintas.";
+    }
+    return null;
+  }, [darkColor, lightColor]);
 
   // Gera o QR Code em PNG e SVG
   useEffect(() => {
@@ -129,6 +206,20 @@ export default function QrCodeTool() {
           setDataUrl("");
           setSvgString("");
           setError(null);
+        }
+      }, 0);
+      return () => {
+        isMounted = false;
+        clearTimeout(timer);
+      };
+    }
+
+    if (colorError) {
+      const timer = setTimeout(() => {
+        if (isMounted) {
+          setDataUrl("");
+          setSvgString("");
+          setError(colorError);
         }
       }, 0);
       return () => {
@@ -176,7 +267,7 @@ export default function QrCodeTool() {
     return () => {
       isMounted = false;
     };
-  }, [rawQrPayload, darkColor, lightColor, errorCorrection, downloadSize]);
+  }, [rawQrPayload, darkColor, lightColor, errorCorrection, downloadSize, colorError]);
 
   // Download PNG
   const handleDownloadPng = () => {
@@ -214,18 +305,26 @@ export default function QrCodeTool() {
       setTimeout(() => setCopiedImage(false), 2000);
     } catch (err) {
       console.warn("Não foi possível copiar imagem diretamente, copiando link:", err);
-      navigator.clipboard.writeText(rawQrPayload);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
+      try {
+        await navigator.clipboard.writeText(rawQrPayload);
+        setCopiedLink(true);
+        setTimeout(() => setCopiedLink(false), 2000);
+      } catch {
+        setError("Seu navegador bloqueou a cópia. Selecione o conteúdo manualmente.");
+      }
     }
   };
 
   // Copiar Conteúdo de Texto
-  const handleCopyText = () => {
+  const handleCopyText = async () => {
     if (!rawQrPayload) return;
-    navigator.clipboard.writeText(rawQrPayload);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+    try {
+      await navigator.clipboard.writeText(rawQrPayload);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setError("Seu navegador bloqueou a cópia. Selecione o conteúdo manualmente.");
+    }
   };
 
   return (
@@ -367,13 +466,63 @@ export default function QrCodeTool() {
                     type="text"
                     value={pixKey}
                     onChange={(e) => setPixKey(e.target.value)}
-                    placeholder="Chave CPF, CNPJ, E-mail, Celular ou Código Pix..."
+                    placeholder="CPF, CNPJ, e-mail, celular, chave aleatória ou código Pix..."
                     className="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-sm font-medium text-[#0F172A] dark:text-white placeholder-[#94A3B8] focus:border-[#2563EB] dark:focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
-                <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
-                  Dica: Você pode colar tanto sua chave Pix direta quanto o código completo copia e cola gerado no app do seu banco.
-                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                      Nome do Recebedor (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={pixName}
+                      onChange={(e) => setPixName(e.target.value)}
+                      maxLength={25}
+                      placeholder="Ex: Padaria Central"
+                      className="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-sm font-medium text-[#0F172A] dark:text-white placeholder-[#94A3B8] focus:border-[#2563EB] dark:focus:border-[#38BDF8] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                      Cidade (opcional)
+                    </label>
+                    <input
+                      type="text"
+                      value={pixCity}
+                      onChange={(e) => setPixCity(e.target.value)}
+                      maxLength={15}
+                      placeholder="Ex: SAO PAULO"
+                      className="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-sm font-medium text-[#0F172A] dark:text-white placeholder-[#94A3B8] focus:border-[#2563EB] dark:focus:border-[#38BDF8] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                    Valor Fixo (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={pixAmount}
+                    onChange={(e) => setPixAmount(e.target.value)}
+                    placeholder="Ex: 10,00 (deixe vazio para o cliente digitar)"
+                    className="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] p-3.5 text-sm font-medium text-[#0F172A] dark:text-white placeholder-[#94A3B8] focus:border-[#2563EB] dark:focus:border-[#38BDF8] focus:outline-none"
+                  />
+                </div>
+
+                {pixValidationError ? (
+                  <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                    {pixValidationError}
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-[#64748B] dark:text-[#94A3B8]">
+                    Geramos um BR Code compatível com os apps de banco. Se preferir, cole o código copia e cola completo — ele será usado sem alterações.
+                  </p>
+                )}
               </div>
             )}
 
@@ -438,6 +587,11 @@ export default function QrCodeTool() {
                     className="w-full rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A] pl-24 pr-4 py-3.5 text-sm font-medium text-[#0F172A] dark:text-white placeholder-[#94A3B8] focus:border-[#2563EB] dark:focus:border-[#38BDF8] focus:outline-none"
                   />
                 </div>
+                {phoneError && (
+                  <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                    {phoneError}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -493,14 +647,17 @@ export default function QrCodeTool() {
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2">
                   <input
                     type="color"
-                    value={darkColor}
-                    onChange={(e) => setDarkColor(e.target.value)}
+                    value={HEX_COLOR.test(darkColor) ? darkColor : "#000000"}
+                    onChange={(e) => setDarkColor(e.target.value.toUpperCase())}
                     className="h-7 w-7 rounded-lg border-0 cursor-pointer bg-transparent"
                   />
                   <input
                     type="text"
                     value={darkColor}
                     onChange={(e) => setDarkColor(e.target.value)}
+                    maxLength={7}
+                    spellCheck={false}
+                    autoCapitalize="characters"
                     className="w-full font-mono text-xs font-bold text-slate-900 dark:text-white uppercase bg-transparent outline-none"
                   />
                 </div>
@@ -513,14 +670,17 @@ export default function QrCodeTool() {
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2">
                   <input
                     type="color"
-                    value={lightColor}
-                    onChange={(e) => setLightColor(e.target.value)}
+                    value={HEX_COLOR.test(lightColor) ? lightColor : "#FFFFFF"}
+                    onChange={(e) => setLightColor(e.target.value.toUpperCase())}
                     className="h-7 w-7 rounded-lg border-0 cursor-pointer bg-transparent"
                   />
                   <input
                     type="text"
                     value={lightColor}
                     onChange={(e) => setLightColor(e.target.value)}
+                    maxLength={7}
+                    spellCheck={false}
+                    autoCapitalize="characters"
                     className="w-full font-mono text-xs font-bold text-slate-900 dark:text-white uppercase bg-transparent outline-none"
                   />
                 </div>

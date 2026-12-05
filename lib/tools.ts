@@ -28,26 +28,28 @@ export const TOOLS: ToolInfo[] = [
   {
     slug: "criar-qr-code",
     name: "Gerador de QR Code",
-    shortDescription: "Crie QR Codes grátis para sites, redes sociais ou textos rapidamente.",
-    fullDescription: "Ferramenta gratuita para criar QR Code instantaneamente. Digite um link ou texto e baixe seu QR Code em alta definição no formato PNG sem precisar de cadastro.",
+    shortDescription: "Crie QR Codes grátis para links, Wi-Fi, Pix, e-mail ou textos em alta resolução.",
+    fullDescription: "Ferramenta gratuita para criar QR Code instantaneamente. Gere QR Codes estáticos para links, Wi-Fi, Pix (BR Code), e-mail, telefone e textos, personalize as cores e baixe em PNG ou SVG de alta definição sem cadastro.",
     category: "qr-code",
-    keywords: ["criar qr code", "gerar qr code", "qr code gratis", "gerador de qr code", "qr code png"],
+    keywords: ["criar qr code", "gerar qr code", "qr code gratis", "gerador de qr code", "qr code png", "qr code pix", "qr code wifi"],
     icon: "QrCode",
     href: "/criar-qr-code",
-    metaTitle: "Criar QR Code Grátis | CrieGrátis",
-    metaDescription: "Crie QR Codes grátis. Gere QR Code para links, textos e informações rapidamente, sem instalar programas.",
+    metaTitle: "Criar QR Code Grátis — Link, Wi-Fi, Pix e SVG | CrieGrátis",
+    metaDescription: "Crie QR Codes grátis para links, Wi-Fi, Pix e textos. Personalize cores, escolha a resolução e baixe em PNG ou SVG, sem instalar programas.",
     h1: "Criar QR Code Grátis",
     badge: "Popular",
     isPopular: true,
     usageSteps: [
-      "Cole ou digite a URL, link ou texto no campo indicado.",
+      "Escolha o tipo de QR Code: link, texto, Wi-Fi, Pix, e-mail ou telefone.",
+      "Preencha as informações e ajuste cores, resolução e correção de erro.",
       "O QR Code é gerado instantaneamente no seu navegador.",
-      "Clique no botão 'Baixar PNG' para salvar a imagem ou em 'Copiar' para colar onde quiser."
+      "Baixe em PNG ou SVG (vetor) para imprimir ou usar na web."
     ],
     features: [
       "Geração 100% instantânea no navegador",
-      "Suporte a links HTTP/HTTPS, e-mails, Wi-Fi e textos",
-      "Download em imagem PNG cristalina de alta resolução",
+      "QR Code de Wi-Fi e Pix (BR Code) compatível com os apps de banco",
+      "Download em PNG de alta resolução e SVG vetorial",
+      "Personalização de cores com aviso de contraste para leitura",
       "Garantia total de privacidade (dados não são salvos em servidor)"
     ],
     faqs: [
