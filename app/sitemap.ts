@@ -91,8 +91,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   });
 
-  // Ferramentas individuais
-  TOOLS.forEach((tool) => {
+  // Ferramentas individuais (exclui temporariamente 3 rotas sensíveis para revisão do AdSense)
+  const excludedForAdSense = new Set([
+    "gerador-validador-cpf",
+    "gerador-validador-cnpj",
+    "desproteger-pdf",
+  ]);
+
+  TOOLS.filter((tool) => !excludedForAdSense.has(tool.slug)).forEach((tool) => {
     routes.push({
       url: `${SITE_URL}${tool.href}`,
       lastModified: now,

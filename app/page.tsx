@@ -373,6 +373,65 @@ export default function HomePage() {
       {/* SEÇÃO MICROSOFT STORE PARA DESKTOP */}
       <MicrosoftStoreSection />
 
+      {/* SEÇÃO EDITORIAL: COMO FUNCIONA E SEGURANÇA CLIENT-SIDE (SEO + ADSENSE) */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-6 sm:p-10 shadow-sm space-y-6">
+          <div className="max-w-3xl space-y-2">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
+              Produtividade na Web com Processamento Local e Privacidade
+            </h2>
+            <p className="text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+              O <strong>Crie Grátis</strong> reúne mais de 90 utilitários digitais desenvolvidos para resolver tarefas reais do dia a dia — desde a preparação de documentos em PDF e fotos 3x4 até cálculos financeiros e formatação de código — diretamente no navegador.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
+            <div className="space-y-2">
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-white">
+                1. Sem Upload para Servidores
+              </h3>
+              <p>
+                Ao comprimir uma imagem, assinar um contrato em PDF ou juntar frente e verso de documentos, todo o processamento ocorre na memória do seu próprio dispositivo usando APIs modernas do navegador. Seus arquivos permanecem sob seu controle do início ao fim.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-white">
+                2. Documentos e Negócios Prontos
+              </h3>
+              <p>
+                Autônomos, estudantes e pequenas empresas podem gerar{" "}
+                <Link href="/folha-timbrada-pdf" className="text-[#2563EB] dark:text-[#38BDF8] font-medium hover:underline">
+                  folha timbrada em PDF
+                </Link>
+                ,{" "}
+                <Link href="/gerador-orcamento-pdf" className="text-[#2563EB] dark:text-[#38BDF8] font-medium hover:underline">
+                  orçamentos profissionais
+                </Link>{" "}
+                e{" "}
+                <Link href="/gerador-recibo-declaracao-pdf" className="text-[#2563EB] dark:text-[#38BDF8] font-medium hover:underline">
+                  recibos e declarações
+                </Link>{" "}
+                em segundos, prontos para impressão ou envio pelo WhatsApp.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-base font-bold text-[#0F172A] dark:text-white">
+                3. Guias Práticos e Tutoriais
+              </h3>
+              <p>
+                Além das ferramentas, mantemos um{" "}
+                <Link href="/blog" className="text-[#2563EB] dark:text-[#38BDF8] font-medium hover:underline">
+                  blog com guias passo a passo
+                </Link>{" "}
+                explicando boas práticas de SEO para imagens WebP, padrões de foto para documentos oficiais, proteção de dados pessoais (LGPD) e dicas de produtividade.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SEÇÃO DE PERGUNTAS FREQUENTES (FAQ) */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0F172A]/40 p-6 sm:p-10">
