@@ -32,61 +32,88 @@ export default function CompressPdfTool() {
     setError(null);
   };
 
+  // Tentativas da mais nítida para a mais leve; para na primeira que cabe na meta.
+  const ATTEMPTS = [
+    { scale: 2, quality: 0.75 },
+    { scale: 1.5, quality: 0.65 },
+    { scale: 1.25, quality: 0.55 },
+    { scale: 1, quality: 0.45 },
+    { scale: 0.85, quality: 0.35 },
+  ];
+
   const handleCompress = async () => {
     if (!file) return;
     setIsProcessing(true);
     setError(null);
     setProgress("Carregando PDF...");
+    if (resultUrl) URL.revokeObjectURL(resultUrl);
+    setResultUrl(null);
+    setResultSize(null);
 
+    let loadingTask: ReturnType<typeof import("pdfjs-dist").getDocument> | undefined;
     try {
       const pdfjsLib = await import("pdfjs-dist");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
 
-      const arrayBuffer = await file.arrayBuffer();
-      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+      const pdfDoc = await loadingTask.promise;
       const numPages = pdfDoc.numPages;
 
-      const targetBytes = preset === "1mb" ? 1024 * 1024 : preset === "2mb" ? 2 * 1024 * 1024 : 500 * 1024;
-      const quality = preset === "max" ? 0.45 : preset === "1mb" ? 0.6 : 0.72;
-      const scale = preset === "max" ? 1.1 : 1.35;
+      const targetBytes = preset === "1mb" ? 1024 * 1024 : preset === "2mb" ? 2 * 1024 * 1024 : 0;
+      const attempts = preset === "max" ? ATTEMPTS.slice(-1) : ATTEMPTS;
+      let best: Blob | null = null;
 
-      let outPdf: jsPDF | null = null;
+      for (const { scale, quality } of attempts) {
+        let outPdf: jsPDF | null = null;
 
-      for (let i = 1; i <= numPages; i++) {
-        setProgress(`Comprimindo página ${i} de ${numPages}...`);
-        const page = await pdfDoc.getPage(i);
-        const viewport = page.getViewport({ scale });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) continue;
+        for (let i = 1; i <= numPages; i++) {
+          setProgress(`Comprimindo página ${i} de ${numPages}...`);
+          const page = await pdfDoc.getPage(i);
+          // Tamanho da página em pontos: não muda com a resolução escolhida.
+          const size = page.getViewport({ scale: 1 });
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Não foi possível processar as páginas do PDF.");
 
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-        const imgData = canvas.toDataURL("image/jpeg", quality);
+          await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+          const imgData = canvas.toDataURL("image/jpeg", quality);
+          canvas.width = 0;
 
-        const orientation = viewport.width > viewport.height ? "landscape" : "portrait";
-        const wMm = (viewport.width * 25.4) / 96;
-        const hMm = (viewport.height * 25.4) / 96;
-
-        if (!outPdf) {
-          outPdf = new jsPDF({ orientation, unit: "mm", format: [wMm, hMm] });
-        } else {
-          outPdf.addPage([wMm, hMm], orientation);
+          const orientation = size.width > size.height ? "landscape" : "portrait";
+          if (!outPdf) {
+            outPdf = new jsPDF({ orientation, unit: "pt", format: [size.width, size.height] });
+          } else {
+            outPdf.addPage([size.width, size.height], orientation);
+          }
+          outPdf.addImage(imgData, "JPEG", 0, 0, size.width, size.height, undefined, "FAST");
         }
-        outPdf.addImage(imgData, "JPEG", 0, 0, wMm, hMm, undefined, "FAST");
+
+        if (!outPdf) throw new Error("Não foi possível processar as páginas do PDF.");
+        const blob = outPdf.output("blob");
+        if (!best || blob.size < best.size) best = blob;
+        if (targetBytes && best.size <= targetBytes) break;
       }
 
-      if (!outPdf) throw new Error("Não foi possível processar as páginas do PDF.");
+      if (!best) throw new Error("Não foi possível processar as páginas do PDF.");
+      if (best.size >= file.size) {
+        setError("Este PDF já está otimizado: a compressão geraria um arquivo maior. Mantenha o original.");
+        return;
+      }
 
-      const blob = outPdf.output("blob");
-      if (resultUrl) URL.revokeObjectURL(resultUrl);
-      setResultUrl(URL.createObjectURL(blob));
-      setResultSize(blob.size);
-      setProgress(blob.size > targetBytes ? "Concluído (compressão máxima aplicada)" : "Concluído!");
+      setResultUrl(URL.createObjectURL(best));
+      setResultSize(best.size);
+      if (targetBytes && best.size > targetBytes) {
+        setError(`Não foi possível chegar a ${formatBytes(targetBytes)}. Abaixo está o menor arquivo obtido.`);
+      }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Erro ao comprimir PDF.");
+      setError(err instanceof Error && err.name === "PasswordException"
+        ? "Este PDF pede senha para abrir. Use primeiro a ferramenta Desbloquear PDF."
+        : err instanceof Error ? err.message : "Erro ao comprimir PDF.");
     } finally {
+      await loadingTask?.destroy();
       setIsProcessing(false);
     }
   };
@@ -139,6 +166,8 @@ export default function CompressPdfTool() {
               </button>
             ))}
           </div>
+
+          <p className="text-xs text-slate-500">As páginas viram imagens: o texto do PDF reduzido não poderá ser selecionado.</p>
 
           <button
             type="button"

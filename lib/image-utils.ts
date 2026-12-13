@@ -82,9 +82,9 @@ export async function compressImage(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Erro ao inicializar Canvas.");
 
-  // Garantir fundo branco se o tipo original for JPEG
-  const isJpeg = file.type === "image/jpeg" || file.type === "image/jpg";
-  if (isJpeg) {
+  // Canvas não comprime PNG: PNG e WebP saem em WebP, que mantém a transparência.
+  const outputMime = file.type === "image/png" || file.type === "image/webp" ? "image/webp" : "image/jpeg";
+  if (outputMime === "image/jpeg") {
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, width, height);
   }
@@ -92,24 +92,19 @@ export async function compressImage(
   ctx.drawImage(img, 0, 0, width, height);
 
   const quality = Math.max(0.05, Math.min(1, qualityPercentage / 100));
-  const outputMime = file.type === "image/png" ? "image/jpeg" : file.type || "image/jpeg";
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => {
-        if (!blob) return reject(new Error("Falha ao comprimir imagem."));
+      (result) => {
+        if (!result) return reject(new Error("Falha ao comprimir imagem."));
         const originalSize = file.size;
+        // Nunca entrega um arquivo maior que o enviado.
+        const blob: Blob = result.size < originalSize ? result : file;
         const compressedSize = blob.size;
         const savedPercentage = Math.round(((originalSize - compressedSize) / originalSize) * 100);
         const url = URL.createObjectURL(blob);
 
-        resolve({
-          blob,
-          url,
-          originalSize,
-          compressedSize,
-          savedPercentage: Math.max(0, savedPercentage),
-        });
+        resolve({ blob, url, originalSize, compressedSize, savedPercentage });
       },
       outputMime,
       quality

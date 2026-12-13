@@ -11,6 +11,7 @@ import {
   Check,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 import DownloadSuccessModal from "@/components/DownloadSuccessModal";
 
@@ -94,8 +95,8 @@ export default function RedactPdfTool() {
     setDownloadUrl(null);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdf = await PDFDocument.load(buffer);
       const count = pdf.getPageCount();
       setPageCount(count);
       setPageSizes(pdf.getPages().map((page) => ({ width: page.getWidth(), height: page.getHeight() })));
@@ -103,7 +104,7 @@ export default function RedactPdfTool() {
       setRedactions([]);
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar o arquivo PDF.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar o arquivo PDF."));
       setFile(null);
     }
   };
@@ -179,7 +180,7 @@ export default function RedactPdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Não foi possível gerar o PDF censurado. Confira as medidas das tarjas e tente um arquivo menor.");
+      setError(pdfErrorMessage(err, "Não foi possível gerar o PDF censurado. Confira as medidas das tarjas e tente um arquivo menor."));
     } finally {
       await loadingTask?.destroy();
       setIsProcessing(false);

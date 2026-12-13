@@ -1138,7 +1138,7 @@ export const TOOLS: ToolInfo[] = [
       },
       {
         question: "Como funciona a validação do CNPJ?",
-        answer: "O CNPJ possui 14 dígitos, onde os 12 primeiros representam a inscrição e filial, e os dois últimos são calculados a partir de somas ponderadas pelos pesos 5,4,3,2,9,8,7,6,5,4,3,2."
+        answer: "O CNPJ possui 14 posições: as 12 primeiras representam a inscrição e a filial (números e, no formato alfanumérico, também letras), e os dois últimos dígitos são calculados a partir de somas ponderadas pelos pesos 5,4,3,2,9,8,7,6,5,4,3,2."
       }
     ]
   },

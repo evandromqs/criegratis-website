@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Crop as CropIcon,
   RotateCw,
   Download,
   Trash2,
 } from "lucide-react";
+import { CropBox, Size, fitCropBox, moveCropBox, resizeCropBox } from "@/lib/crop";
 
 interface AspectRatioPreset {
   label: string;
@@ -26,118 +27,112 @@ export default function ImageCropTool() {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>("imagem-recortada");
   const [selectedRatio, setSelectedRatio] = useState<number | null>(null);
-  const [rotation, setRotation] = useState<number>(0);
   const [isProcessing, setIsProcessing] = useState(false);
 
   // Coordenadas de corte relativas (0 a 100%)
   const [cropBox, setCropBox] = useState({ x: 10, y: 10, width: 80, height: 80 });
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [imageSize, setImageSize] = useState<Size | null>(null);
+
   const imgRef = useRef<HTMLImageElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dragRef = useRef<{ mode: "move" | "resize"; x: number; y: number; box: CropBox } | null>(null);
+
+  // Libera a imagem anterior ao trocar, girar ou sair da página.
+  useEffect(() => () => { if (imageSrc) URL.revokeObjectURL(imageSrc); }, [imageSrc]);
+
+  const showImage = (url: string) => {
+    setImageSize(null);
+    setImageSrc(url);
+  };
 
   const handleImageUpload = (file: File | null) => {
     if (!file || !file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(file);
-    setImageSrc(url);
     setImageName(file.name.replace(/\.[^/.]+$/, ""));
-    setRotation(0);
-    setCropBox({ x: 10, y: 10, width: 80, height: 80 });
+    showImage(URL.createObjectURL(file));
+  };
+
+  const handleImageLoad = () => {
+    const img = imgRef.current;
+    if (!img) return;
+    const size = { width: img.naturalWidth, height: img.naturalHeight };
+    setImageSize(size);
+    setCropBox(fitCropBox(selectedRatio, size));
   };
 
   const handleSelectRatio = (ratio: number | null) => {
     setSelectedRatio(ratio);
-    if (!ratio) return;
-    setCropBox((prev) => {
-      let newW = prev.width;
-      let newH = newW / ratio;
-      if (newH > 90) {
-        newH = 80;
-        newW = newH * ratio;
-      }
-      return {
-        x: Math.max(0, Math.min(100 - newW, prev.x)),
-        y: Math.max(0, Math.min(100 - newH, prev.y)),
-        width: Math.min(100, newW),
-        height: Math.min(100, newH),
-      };
-    });
+    if (imageSize) setCropBox(fitCropBox(ratio, imageSize));
   };
 
+  // Gira os pixels de verdade, para a prévia e o recorte usarem a mesma imagem.
   const handleRotate = () => {
-    setRotation((prev) => (prev + 90) % 360);
+    const img = imgRef.current;
+    if (!img || !imageSize) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = imageSize.height;
+    canvas.height = imageSize.width;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.translate(canvas.width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(img, 0, 0);
+    canvas.toBlob((blob) => {
+      if (blob) showImage(URL.createObjectURL(blob));
+    }, "image/png");
+  };
+
+  const startDrag = (mode: "move" | "resize", e: React.PointerEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { mode, x: e.clientX, y: e.clientY, box: cropBox };
+  };
+
+  const handleDrag = (e: React.PointerEvent) => {
+    const drag = dragRef.current;
+    const rect = imgRef.current?.getBoundingClientRect();
+    if (!drag || !rect || !imageSize) return;
+    const dx = ((e.clientX - drag.x) / rect.width) * 100;
+    const dy = ((e.clientY - drag.y) / rect.height) * 100;
+    setCropBox(drag.mode === "move"
+      ? moveCropBox(drag.box, dx, dy)
+      : resizeCropBox(drag.box, dx, dy, selectedRatio, imageSize));
+  };
+
+  const endDrag = () => {
+    dragRef.current = null;
   };
 
   const executeCrop = () => {
-    if (!imageSrc || !imgRef.current) return;
+    const img = imgRef.current;
+    if (!img || !imageSize) return;
     setIsProcessing(true);
 
-    const img = new Image();
-    img.src = imageSrc;
-    img.onload = () => {
-      const naturalW = img.naturalWidth;
-      const naturalH = img.naturalHeight;
-
-      // Se rotacionado 90 ou 270, inverte dimensões
-      const isRotated = rotation === 90 || rotation === 270;
-      const srcW = isRotated ? naturalH : naturalW;
-      const srcH = isRotated ? naturalW : naturalH;
-
-      const cropPixelX = (cropBox.x / 100) * srcW;
-      const cropPixelY = (cropBox.y / 100) * srcH;
-      const cropPixelW = (cropBox.width / 100) * srcW;
-      const cropPixelH = (cropBox.height / 100) * srcH;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = cropPixelW;
-      canvas.height = cropPixelH;
-      const ctx = canvas.getContext("2d");
-
-      if (ctx) {
-        // Aplica rotação se houver
-        if (rotation !== 0) {
-          const tempCanvas = document.createElement("canvas");
-          tempCanvas.width = srcW;
-          tempCanvas.height = srcH;
-          const tempCtx = tempCanvas.getContext("2d");
-          if (tempCtx) {
-            tempCtx.translate(srcW / 2, srcH / 2);
-            tempCtx.rotate((rotation * Math.PI) / 180);
-            tempCtx.drawImage(img, -naturalW / 2, -naturalH / 2);
-            ctx.drawImage(
-              tempCanvas,
-              cropPixelX,
-              cropPixelY,
-              cropPixelW,
-              cropPixelH,
-              0,
-              0,
-              cropPixelW,
-              cropPixelH
-            );
-          }
-        } else {
-          ctx.drawImage(
-            img,
-            cropPixelX,
-            cropPixelY,
-            cropPixelW,
-            cropPixelH,
-            0,
-            0,
-            cropPixelW,
-            cropPixelH
-          );
-        }
-
-        const dataUrl = canvas.toDataURL("image/png");
-        const a = document.createElement("a");
-        a.href = dataUrl;
-        a.download = `${imageName}-recortada.png`;
-        a.click();
-      }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round((cropBox.width / 100) * imageSize.width);
+    canvas.height = Math.round((cropBox.height / 100) * imageSize.height);
+    canvas.getContext("2d")?.drawImage(
+      img,
+      (cropBox.x / 100) * imageSize.width,
+      (cropBox.y / 100) * imageSize.height,
+      canvas.width,
+      canvas.height,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    canvas.toBlob((blob) => {
       setIsProcessing(false);
-    };
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${imageName}-recortada.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, "image/png");
   };
 
   return (
@@ -210,34 +205,40 @@ export default function ImageCropTool() {
 
           {/* Área Interativa de Visualização e Recorte */}
           <div
-            ref={containerRef}
             className="relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-950 flex items-center justify-center p-4 min-h-[340px] max-h-[500px]"
           >
             <div className="relative inline-block max-w-full max-h-full">
               <img
                 ref={imgRef}
                 src={imageSrc}
+                onLoad={handleImageLoad}
+                draggable={false}
                 alt="Para recortar"
-                style={{
-                  transform: `rotate(${rotation}deg)`,
-                  transition: "transform 0.2s ease",
-                }}
-                className="max-h-[440px] w-auto object-contain rounded-xl select-none pointer-events-none"
+                className="block max-h-[440px] w-auto max-w-full select-none"
               />
 
               {/* Overlay Escuro */}
-              <div className="absolute inset-0 bg-black/40 rounded-xl pointer-events-none" />
+              <div className="absolute inset-0 pointer-events-none" />
 
               {/* Caixa de Recorte Iluminada */}
               <div
+                onPointerDown={(e) => startDrag("move", e)}
+                onPointerMove={handleDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
                 style={{
                   left: `${cropBox.x}%`,
                   top: `${cropBox.y}%`,
                   width: `${cropBox.width}%`,
                   height: `${cropBox.height}%`,
                 }}
-                className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] cursor-move rounded-sm flex items-center justify-center"
+                className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] cursor-move touch-none rounded-sm flex items-center justify-center"
               >
+                <div
+                  onPointerDown={(e) => startDrag("resize", e)}
+                  aria-label="Redimensionar recorte"
+                  className="absolute -bottom-2 -right-2 h-5 w-5 rounded-full border-2 border-blue-600 bg-white cursor-nwse-resize touch-none"
+                />
                 {/* Linhas guia de terços */}
                 <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
                   <div className="border-r border-b border-white" />

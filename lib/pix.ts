@@ -47,6 +47,11 @@ export function normalizePixKey(raw: string): string {
   const key = raw.trim();
   if (!key || key.includes("@")) return key;
 
+  // CNPJ alfanumérico com máscara: as letras fazem parte da chave.
+  if (/^[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2}$/i.test(key)) {
+    return key.replace(/[./-]/g, "").toUpperCase();
+  }
+
   const digits = key.replace(/\D/g, "");
   const hasPunctuation = /[.\-()\s/+]/.test(key);
   if (!hasPunctuation) return key;

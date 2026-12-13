@@ -10,6 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 export default function SignPdfTool() {
@@ -38,14 +39,14 @@ export default function SignPdfTool() {
     setDownloadUrl(null);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdf = await PDFDocument.load(buffer);
       const count = pdf.getPageCount();
       setPageCount(count);
       setTargetPage(count); // Por padrão assina a última página
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar o arquivo PDF.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar o arquivo PDF."));
       setFile(null);
     }
   };
@@ -116,8 +117,8 @@ export default function SignPdfTool() {
       const signatureDataUrl = canvas.toDataURL("image/png");
       const signatureImageBytes = await fetch(signatureDataUrl).then((res) => res.arrayBuffer());
 
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdfDoc = await PDFDocument.load(buffer);
       const pages = pdfDoc.getPages();
       const pageIndex = Math.max(0, Math.min(targetPage - 1, pages.length - 1));
       const page = pages[pageIndex];
@@ -156,7 +157,7 @@ export default function SignPdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao carimbar a assinatura no PDF.");
+      setError(pdfErrorMessage(err, "Erro ao carimbar a assinatura no PDF."));
     } finally {
       setIsExporting(false);
     }

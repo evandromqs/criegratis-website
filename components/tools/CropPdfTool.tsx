@@ -10,6 +10,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 export default function CropPdfTool() {
@@ -34,12 +35,12 @@ export default function CropPdfTool() {
     setDownloadUrl(null);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdf = await PDFDocument.load(buffer);
       setPageCount(pdf.getPageCount());
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar o arquivo PDF.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar o arquivo PDF."));
       setFile(null);
     }
   };
@@ -50,8 +51,8 @@ export default function CropPdfTool() {
     setError(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdfDoc = await PDFDocument.load(buffer);
       const pages = pdfDoc.getPages();
 
       pages.forEach((page) => {
@@ -70,7 +71,7 @@ export default function CropPdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao aplicar recorte no documento PDF.");
+      setError(pdfErrorMessage(err, "Erro ao aplicar recorte no documento PDF."));
     } finally {
       setIsProcessing(false);
     }

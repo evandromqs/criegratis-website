@@ -20,6 +20,7 @@ import {
   AlignRight,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import { formatFileSize } from "@/lib/image-utils";
 import DownloadSuccessModal from "@/components/DownloadSuccessModal";
 
@@ -86,7 +87,7 @@ async function imageFileToPngData(
 }
 
 async function createTimbradoPdf(options: OverlayOptions): Promise<Uint8Array> {
-  const source = await PDFDocument.load(await options.docFile.arrayBuffer(), { ignoreEncryption: true });
+  const source = await PDFDocument.load(await readPdfBytes(options.docFile));
   const mainPdf = options.previewOnly ? await PDFDocument.create() : source;
   if (options.previewOnly) {
     const [firstPage] = await mainPdf.copyPages(source, [0]);
@@ -136,7 +137,7 @@ async function createTimbradoPdf(options: OverlayOptions): Promise<Uint8Array> {
       });
     });
   } else {
-    const stampPdf = await PDFDocument.load(await options.stampFile.arrayBuffer(), { ignoreEncryption: true });
+    const stampPdf = await PDFDocument.load(await readPdfBytes(options.stampFile));
     const [embeddedStamp] = await mainPdf.embedPdf(stampPdf, [0]);
     pages.forEach((page, index) => {
       if (options.applyTo === "first-only" && index > 0) return;
@@ -202,10 +203,10 @@ export default function OverlayPdfTool() {
         if (cancelled) return;
         createdUrl = URL.createObjectURL(new Blob([bytes as unknown as BlobPart], { type: "application/pdf" }));
         setPreviewUrl(createdUrl);
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setPreviewUrl(null);
-          setError("Não foi possível criar a prévia. Verifique se os dois arquivos estão íntegros e sem senha.");
+          setError(pdfErrorMessage(err, "Não foi possível criar a prévia. Verifique se os dois arquivos estão íntegros e sem senha."));
         }
       } finally {
         if (!cancelled) setIsPreviewing(false);
@@ -233,14 +234,14 @@ export default function OverlayPdfTool() {
     setDownloadNoticeOpen(false);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdf = await PDFDocument.load(buffer);
       setDocPageCount(pdf.getPageCount());
     } catch (err) {
       console.error(err);
       setDocFile(null);
       setDocPageCount(null);
-      setError("Não foi possível ler este PDF. Escolha um documento válido e sem senha.");
+      setError(pdfErrorMessage(err, "Não foi possível ler este PDF. Escolha um documento válido e sem senha."));
       if (docInputRef.current) docInputRef.current.value = "";
     }
   };
@@ -315,7 +316,7 @@ export default function OverlayPdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao aplicar a folha timbrada sobre o documento. Certifique-se de que os arquivos estão íntegros.");
+      setError(pdfErrorMessage(err, "Erro ao aplicar a folha timbrada sobre o documento. Certifique-se de que os arquivos estão íntegros."));
     } finally {
       setIsProcessing(false);
     }

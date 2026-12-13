@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { Upload, Download, FileText, Check, AlertCircle, RefreshCw, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 
 export default function ProtectPdfTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -46,8 +47,8 @@ export default function ProtectPdfTool() {
       setError(null);
       setSuccess(false);
 
-      const buffer = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdf = await PDFDocument.load(buffer);
 
       // Encrypt with AES-256
       pdf.encrypt({
@@ -66,7 +67,7 @@ export default function ProtectPdfTool() {
 
       setSuccess(true);
     } catch (err: unknown) {
-      setError('Erro ao criptografar o documento PDF. Verifique se o arquivo original já não está protegido.');
+      setError(pdfErrorMessage(err, 'Erro ao criptografar o documento PDF. Verifique se o arquivo original já não está protegido.'));
     } finally {
       setIsProcessing(false);
     }

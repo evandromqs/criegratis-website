@@ -2,60 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { Database, Copy, Check, Minimize2, AlignLeft, Trash2 } from "lucide-react";
-
-const SQL_KEYWORDS = [
-  "SELECT", "FROM", "WHERE", "AND", "OR", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN",
-  "FULL JOIN", "JOIN", "ON", "GROUP BY", "ORDER BY", "HAVING", "LIMIT", "OFFSET",
-  "INSERT INTO", "VALUES", "UPDATE", "SET", "DELETE FROM", "CREATE TABLE", "DROP TABLE",
-  "ALTER TABLE", "AS", "IN", "NOT IN", "IS NULL", "IS NOT NULL", "LIKE", "BETWEEN",
-  "UNION", "UNION ALL", "EXISTS", "NOT EXISTS", "CASE", "WHEN", "THEN", "ELSE", "END",
-  "DISTINCT", "COUNT", "SUM", "AVG", "MIN", "MAX", "ASC", "DESC"
-];
-
-function formatSQL(sql: string, uppercaseKeywords: boolean = true): string {
-  if (!sql.trim()) return "";
-
-  // Normaliza espaços
-  let formatted = sql.replace(/\s+/g, " ").trim();
-
-  // Substitui palavras-chave por maiúsculas se solicitado
-  if (uppercaseKeywords) {
-    SQL_KEYWORDS.forEach((kw) => {
-      const regex = new RegExp(`\\b${kw}\\b`, "gi");
-      formatted = formatted.replace(regex, kw);
-    });
-  }
-
-  // Quebra linhas nas principais cláusulas
-  const mainClauses = [
-    "SELECT", "FROM", "WHERE", "GROUP BY", "HAVING", "ORDER BY", "LIMIT",
-    "INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN", "JOIN", "UNION ALL", "UNION",
-    "VALUES", "SET"
-  ];
-
-  mainClauses.forEach((clause) => {
-    const regex = new RegExp(`\\s+(${clause})\\b`, "gi");
-    formatted = formatted.replace(regex, `\n$1`);
-  });
-
-  // Quebra linhas para AND e OR com indentação
-  formatted = formatted.replace(/\s+(AND|OR)\b/gi, `\n  $1`);
-
-  // Indenta itens de SELECT separados por vírgula
-  const lines = formatted.split("\n").map((line) => {
-    const trimmed = line.trim();
-    if (
-      trimmed.startsWith("AND ") ||
-      trimmed.startsWith("OR ") ||
-      trimmed.startsWith("ON ")
-    ) {
-      return `  ${trimmed}`;
-    }
-    return trimmed;
-  });
-
-  return lines.join("\n");
-}
+import { formatSQL, minifySQL } from "@/lib/sql";
 
 export default function SqlFormatterTool() {
   const [input, setInput] = useState<string>(
@@ -68,7 +15,7 @@ export default function SqlFormatterTool() {
   const output = useMemo(() => {
     if (!input) return "";
     if (minified) {
-      return input.replace(/\s+/g, " ").trim();
+      return minifySQL(input);
     }
     return formatSQL(input, uppercase);
   }, [input, uppercase, minified]);

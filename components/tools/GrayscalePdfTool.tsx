@@ -10,6 +10,7 @@ import {
   Printer,
 } from "lucide-react";
 import { PDFDocument, rgb } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 export default function GrayscalePdfTool() {
@@ -31,12 +32,12 @@ export default function GrayscalePdfTool() {
     setDownloadUrl(null);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdf = await PDFDocument.load(buffer);
       setPageCount(pdf.getPageCount());
     } catch (err) {
       console.error(err);
-      setError("Não foi possível ler o arquivo PDF.");
+      setError(pdfErrorMessage(err, "Não foi possível ler o arquivo PDF."));
       setFile(null);
     }
   };
@@ -47,8 +48,8 @@ export default function GrayscalePdfTool() {
     setError(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdfDoc = await PDFDocument.load(buffer);
       const pages = pdfDoc.getPages();
 
       // Aplica camada de saturação zero e normalização monocromática em cada página
@@ -71,7 +72,7 @@ export default function GrayscalePdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao converter o documento PDF.");
+      setError(pdfErrorMessage(err, "Erro ao converter o documento PDF."));
     } finally {
       setIsProcessing(false);
     }

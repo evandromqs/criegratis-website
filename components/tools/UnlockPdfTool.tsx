@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { Upload, Download, FileText, Check, AlertCircle, RefreshCw, Unlock, Eye, EyeOff, KeyRound } from 'lucide-react';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { decryptPdf, PdfPasswordError } from '@/lib/pdf';
 
 export default function UnlockPdfTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -37,21 +37,17 @@ export default function UnlockPdfTool() {
 
       const buffer = await file.arrayBuffer();
       
-      // Attempt load with password
-      let pdf: PDFDocument;
+      let unencryptedBytes: Uint8Array;
       try {
-        pdf = await PDFDocument.load(buffer, { password: password || undefined });
+        unencryptedBytes = await decryptPdf(new Uint8Array(buffer), password);
       } catch (err: unknown) {
-        if (err instanceof Error && err.message.toLowerCase().includes('password')) {
-          setError('Senha incorreta para este documento PDF. Verifique e tente novamente.');
-          return;
-        }
-        // Fallback with ignoreEncryption
-        pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+        if (!(err instanceof PdfPasswordError)) throw err;
+        setError(password
+          ? 'Senha incorreta para este documento PDF. Verifique e tente novamente.'
+          : 'Este PDF pede senha para abrir. Digite a senha atual para removê-la.');
+        return;
       }
 
-      // Re-saving creates an unencrypted clean PDF
-      const unencryptedBytes = await pdf.save();
       const blob = new Blob([unencryptedBytes as unknown as BlobPart], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');

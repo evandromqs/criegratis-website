@@ -2,105 +2,16 @@
 
 import React, { useState } from "react";
 import { Building2, Copy, Check, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
-
-function formatCNPJ(cnpj: string): string {
-  const digits = cnpj.replace(/\D/g, "");
-  if (digits.length !== 14) return cnpj;
-  return digits.replace(
-    /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,
-    "$1.$2.$3/$4-$5"
-  );
-}
-
-function generateRandomCNPJ(formatted: boolean = true): string {
-  const n: number[] = [];
-  for (let i = 0; i < 8; i++) {
-    n.push(Math.floor(Math.random() * 10));
-  }
-  // Filial padrão 0001
-  n.push(0, 0, 0, 1);
-
-  // Primeiro dígito verificador
-  let soma =
-    n[0] * 5 +
-    n[1] * 4 +
-    n[2] * 3 +
-    n[3] * 2 +
-    n[4] * 9 +
-    n[5] * 8 +
-    n[6] * 7 +
-    n[7] * 6 +
-    n[8] * 5 +
-    n[9] * 4 +
-    n[10] * 3 +
-    n[11] * 2;
-  let d1 = 11 - (soma % 11);
-  if (d1 >= 10) d1 = 0;
-  n.push(d1);
-
-  // Segundo dígito verificador
-  soma =
-    n[0] * 6 +
-    n[1] * 5 +
-    n[2] * 4 +
-    n[3] * 3 +
-    n[4] * 2 +
-    n[5] * 9 +
-    n[6] * 8 +
-    n[7] * 7 +
-    n[8] * 6 +
-    n[9] * 5 +
-    n[10] * 4 +
-    n[11] * 3 +
-    n[12] * 2;
-  let d2 = 11 - (soma % 11);
-  if (d2 >= 10) d2 = 0;
-  n.push(d2);
-
-  const raw = n.join("");
-  return formatted ? formatCNPJ(raw) : raw;
-}
-
-function validateCNPJ(cnpj: string): boolean {
-  const clean = cnpj.replace(/\D/g, "");
-  if (clean.length !== 14) return false;
-  if (/^(\d)\1{13}$/.test(clean)) return false;
-
-  let tamanho = clean.length - 2;
-  let numeros = clean.substring(0, tamanho);
-  const digitos = clean.substring(tamanho);
-  let soma = 0;
-  let pos = tamanho - 7;
-
-  for (let i = tamanho; i >= 1; i--) {
-    soma += parseInt(numeros.charAt(tamanho - i), 10) * pos--;
-    if (pos < 2) pos = 9;
-  }
-
-  let resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
-  if (resultado !== parseInt(digitos.charAt(0), 10)) return false;
-
-  tamanho = tamanho + 1;
-  numeros = clean.substring(0, tamanho);
-  soma = 0;
-  pos = tamanho - 7;
-
-  for (let i = tamanho; i >= 1; i--) {
-    soma += parseInt(numeros.charAt(tamanho - i), 10) * pos--;
-    if (pos < 2) pos = 9;
-  }
-
-  resultado = soma % 11 < 2 ? 0 : 11 - (soma % 11);
-  return resultado === parseInt(digitos.charAt(1), 10);
-}
+import { cleanCNPJ, formatCNPJ, generateCNPJ, validateCNPJ } from "@/lib/cnpj";
 
 export default function CnpjTool() {
   const [tab, setTab] = useState<"generator" | "validator">("generator");
 
   // Generator state
   const [formatted, setFormatted] = useState<boolean>(true);
+  const [alphanumeric, setAlphanumeric] = useState<boolean>(false);
   const [generatedCnpjs, setGeneratedCnpjs] = useState<string[]>(() => [
-    generateRandomCNPJ(true),
+    generateCNPJ(true),
   ]);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
 
@@ -110,7 +21,7 @@ export default function CnpjTool() {
   const handleGenerate = (count: number = 1) => {
     const list: string[] = [];
     for (let i = 0; i < count; i++) {
-      list.push(generateRandomCNPJ(formatted));
+      list.push(generateCNPJ(formatted, alphanumeric));
     }
     setGeneratedCnpjs(list);
   };
@@ -168,11 +79,21 @@ export default function CnpjTool() {
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
                 <input
                   type="checkbox"
+                  checked={alphanumeric}
+                  onChange={(e) => setAlphanumeric(e.target.checked)}
+                  className="rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                />
+                <span>Alfanumérico (com letras)</span>
+              </label>
+
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                <input
+                  type="checkbox"
                   checked={formatted}
                   onChange={(e) => {
                     setFormatted(e.target.checked);
                     setGeneratedCnpjs((prev) =>
-                      prev.map((c) => (e.target.checked ? formatCNPJ(c) : c.replace(/\D/g, "")))
+                      prev.map((c) => (e.target.checked ? formatCNPJ(c) : cleanCNPJ(c)))
                     );
                   }}
                   className="rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"

@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { Upload, Download, FileText, Check, AlertCircle, RefreshCw, Layers } from 'lucide-react';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 
 export default function SplitPdfTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -28,13 +29,13 @@ export default function SplitPdfTool() {
       setFile(selected);
       setIsProcessing(true);
 
-      const buffer = await selected.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selected);
+      const pdf = await PDFDocument.load(buffer);
       const count = pdf.getPageCount();
       setPageCount(count);
       setRangeInput(`1-${Math.min(count, 3)}`);
     } catch (err: unknown) {
-      setError('Não foi possível ler o arquivo PDF. Verifique se o arquivo não está corrompido.');
+      setError(pdfErrorMessage(err, 'Não foi possível ler o arquivo PDF. Verifique se o arquivo não está corrompido.'));
       setFile(null);
       setPageCount(null);
     } finally {
@@ -82,8 +83,8 @@ export default function SplitPdfTool() {
       setSuccess(false);
 
       const pageIndices = parsePageRanges(rangeInput, pageCount);
-      const buffer = await file.arrayBuffer();
-      const sourcePdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const sourcePdf = await PDFDocument.load(buffer);
 
       const newPdf = await PDFDocument.create();
       const copiedPages = await newPdf.copyPages(sourcePdf, pageIndices);

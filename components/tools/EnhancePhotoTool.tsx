@@ -22,10 +22,13 @@ export default function EnhancePhotoTool() {
   const [sharpness, setSharpness] = useState<number>(0); // 0 a 100
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
+  const [imageVersion, setImageVersion] = useState(0);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imageElementRef = useRef<HTMLImageElement | null>(null);
 
   const handleFile = (selectedFile: File) => {
+    imageElementRef.current = null;
     setFile(selectedFile);
     setDownloadUrl(null);
     const url = URL.createObjectURL(selectedFile);
@@ -33,8 +36,9 @@ export default function EnhancePhotoTool() {
     const img = new Image();
     img.src = url;
     img.onload = () => {
+      URL.revokeObjectURL(url);
       imageElementRef.current = img;
-      applyFilters();
+      setImageVersion((version) => version + 1);
     };
   };
 
@@ -93,11 +97,13 @@ export default function EnhancePhotoTool() {
     }, file?.type === "image/png" ? "image/png" : "image/jpeg", 0.95);
   };
 
+  // Espera o controle parar antes de reprocessar a foto inteira.
   useEffect(() => {
-    if (imageElementRef.current) {
-      applyFilters();
-    }
-  }, [brightness, contrast, saturation, sharpness]);
+    const timer = setTimeout(applyFilters, 150);
+    return () => clearTimeout(timer);
+  }, [imageVersion, brightness, contrast, saturation, sharpness]);
+
+  useEffect(() => () => { if (downloadUrl) URL.revokeObjectURL(downloadUrl); }, [downloadUrl]);
 
   const handleReset = () => {
     setBrightness(0);
@@ -236,7 +242,7 @@ export default function EnhancePhotoTool() {
           <div className="md:col-span-7 flex flex-col items-center">
             <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 w-full flex flex-col items-center">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-3">
-                Visualização em Tempo Real (60 FPS)
+                Visualização em Tempo Real
               </span>
               <div className="max-h-[500px] overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 shadow-md">
                 <canvas

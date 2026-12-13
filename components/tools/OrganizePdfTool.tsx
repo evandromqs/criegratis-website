@@ -15,6 +15,7 @@ import {
   MoveRight,
 } from "lucide-react";
 import { PDFDocument, degrees } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 interface PageItem {
@@ -42,8 +43,8 @@ export default function OrganizePdfTool() {
     setIsProcessing(true);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdf = await PDFDocument.load(buffer);
       const count = pdf.getPageCount();
 
       const initialPages: PageItem[] = Array.from({ length: count }, (_, i) => ({
@@ -54,7 +55,7 @@ export default function OrganizePdfTool() {
       setPages(initialPages);
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar o arquivo PDF. Verifique se o documento não está corrompido ou protegido por senha forte.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar o arquivo PDF. Verifique se o documento não está corrompido ou protegido por senha forte."));
       setFile(null);
     } finally {
       setIsProcessing(false);
@@ -95,8 +96,8 @@ export default function OrganizePdfTool() {
     setError(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const srcDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const srcDoc = await PDFDocument.load(buffer);
       const newDoc = await PDFDocument.create();
 
       for (const p of pages) {
@@ -114,7 +115,7 @@ export default function OrganizePdfTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao gerar o novo arquivo PDF.");
+      setError(pdfErrorMessage(err, "Erro ao gerar o novo arquivo PDF."));
     } finally {
       setIsExporting(false);
     }

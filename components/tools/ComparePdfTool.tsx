@@ -11,6 +11,7 @@ import {
   Info,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 
 interface PdfMeta {
   file: File;
@@ -34,8 +35,8 @@ export default function ComparePdfTool() {
     }
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdf = await PDFDocument.load(buffer);
       const meta: PdfMeta = {
         file,
         name: file.name,
@@ -51,7 +52,7 @@ export default function ComparePdfTool() {
       setError(null);
     } catch (err) {
       console.error(err);
-      setError("Erro ao ler o arquivo PDF.");
+      setError(pdfErrorMessage(err, "Erro ao ler o arquivo PDF."));
     }
   };
 

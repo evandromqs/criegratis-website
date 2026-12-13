@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import { Upload, Download, FileText, Check, AlertCircle, RefreshCw, RotateCw, RotateCcw } from 'lucide-react';
 import { PDFDocument, degrees } from '@cantoo/pdf-lib';
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 
 interface PageRotation {
   pageIndex: number;
@@ -32,8 +33,8 @@ export default function RotatePdfTool() {
       setFile(selected);
       setIsProcessing(true);
 
-      const buffer = await selected.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selected);
+      const pdf = await PDFDocument.load(buffer);
       const count = pdf.getPageCount();
 
       const initial: PageRotation[] = [];
@@ -44,7 +45,7 @@ export default function RotatePdfTool() {
       }
       setPageRotations(initial);
     } catch (err: unknown) {
-      setError('Não foi possível ler o arquivo PDF.');
+      setError(pdfErrorMessage(err, 'Não foi possível ler o arquivo PDF.'));
       setFile(null);
       setPageRotations([]);
     } finally {
@@ -80,8 +81,8 @@ export default function RotatePdfTool() {
       setError(null);
       setSuccess(false);
 
-      const buffer = await file.arrayBuffer();
-      const pdf = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdf = await PDFDocument.load(buffer);
 
       pageRotations.forEach(item => {
         const page = pdf.getPage(item.pageIndex);
@@ -99,7 +100,7 @@ export default function RotatePdfTool() {
 
       setSuccess(true);
     } catch (err: unknown) {
-      setError('Erro ao salvar o PDF rotacionado.');
+      setError(pdfErrorMessage(err, 'Erro ao salvar o PDF rotacionado.'));
     } finally {
       setIsProcessing(false);
     }

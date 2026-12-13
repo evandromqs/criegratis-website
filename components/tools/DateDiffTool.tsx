@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 import { Calendar, Copy, Check, Sparkles, ArrowRight } from 'lucide-react';
+import { toDateInput } from '@/lib/dates';
 
 export default function DateDiffTool() {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toDateInput(new Date());
   const [startDate, setStartDate] = useState(todayStr);
 
   // default end date: +30 days
   const future30 = new Date();
   future30.setDate(future30.getDate() + 30);
-  const [endDate, setEndDate] = useState(future30.toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(toDateInput(future30));
   const [includeEndDay, setIncludeEndDay] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -66,7 +67,7 @@ export default function DateDiffTool() {
   const handleQuickAdd = (days: number) => {
     const d = new Date(startDate + 'T00:00:00');
     d.setDate(d.getDate() + days);
-    setEndDate(d.toISOString().split('T')[0]);
+    setEndDate(toDateInput(d));
   };
 
   return (

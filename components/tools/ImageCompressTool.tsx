@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import FileDropzone from "@/components/FileDropzone";
 import DownloadButton from "@/components/DownloadButton";
 import { compressImage, formatFileSize, loadImageFromFile } from "@/lib/image-utils";
@@ -15,6 +15,8 @@ export default function ImageCompressTool() {
   const [compressedSize, setCompressedSize] = useState<number | null>(null);
   const [savedPercentage, setSavedPercentage] = useState<number | null>(null);
   const [isCompressing, setIsCompressing] = useState<boolean>(false);
+  const [downloadName, setDownloadName] = useState("");
+  const latestRun = useRef(0);
 
   const handleFileSelect = async (selectedFile: File) => {
     setFile(selectedFile);
@@ -24,16 +26,27 @@ export default function ImageCompressTool() {
   };
 
   const runCompression = async (targetFile: File, qualityValue: number) => {
+    // O controle dispara várias compressões; só a mais recente vale.
+    const run = ++latestRun.current;
     setIsCompressing(true);
     try {
       const res = await compressImage(targetFile, qualityValue);
-      setCompressedUrl(res.url);
+      if (run !== latestRun.current) {
+        URL.revokeObjectURL(res.url);
+        return;
+      }
+      const extension = res.blob.type.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
+      setDownloadName(`comprimida-${targetFile.name.replace(/\.[^/.]+$/, "")}.${extension}`);
+      setCompressedUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return res.url;
+      });
       setCompressedSize(res.compressedSize);
       setSavedPercentage(res.savedPercentage);
     } catch (err) {
       console.error("Erro na compressão:", err);
     } finally {
-      setIsCompressing(false);
+      if (run === latestRun.current) setIsCompressing(false);
     }
   };
 
@@ -45,6 +58,8 @@ export default function ImageCompressTool() {
   };
 
   const handleClear = () => {
+    latestRun.current++;
+    setIsCompressing(false);
     setFile(null);
     setPreviewUrl(null);
     setCompressedUrl(null);
@@ -124,10 +139,14 @@ export default function ImageCompressTool() {
               </div>
             )}
 
+            {file.type === "image/png" && (
+              <p className="text-xs text-slate-500">Imagens PNG são salvas em WebP, que reduz o peso e mantém o fundo transparente.</p>
+            )}
+
             {compressedUrl && (
               <DownloadButton
                 href={compressedUrl}
-                downloadFileName={`comprimida-${file.name}`}
+                downloadFileName={downloadName}
                 label="Baixar Foto Otimizada"
                 size="lg"
                 className="w-full"

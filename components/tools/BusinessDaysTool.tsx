@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarDays, Copy, Check, Sparkles, Plus, Minus, Info } from 'lucide-react';
+import { toDateInput } from '@/lib/dates';
 
 // Easter algorithm (Meeus/Jones/Butcher)
 function getEaster(year: number): Date {
@@ -52,19 +53,19 @@ function getBrazilianHolidays(year: number): Holiday[] {
     { dateStr: `${year}-11-02`, name: 'Finados' },
     { dateStr: `${year}-11-15`, name: 'Proclamação da República' },
     { dateStr: `${year}-11-20`, name: 'Dia da Consciência Negra' },
-    { dateStr: `${year}-25-12`, name: 'Natal' }
+    { dateStr: `${year}-12-25`, name: 'Natal' }
   ];
 }
 
 export default function BusinessDaysTool() {
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = toDateInput(new Date());
   const [mode, setMode] = useState<'between' | 'add'>('between');
 
   // Mode: between
   const [startDate, setStartDate] = useState(todayStr);
   const future15 = new Date();
   future15.setDate(future15.getDate() + 20);
-  const [endDate, setEndDate] = useState(future15.toISOString().split('T')[0]);
+  const [endDate, setEndDate] = useState(toDateInput(future15));
 
   // Mode: add
   const [daysToAdd, setDaysToAdd] = useState('15');
@@ -82,8 +83,7 @@ export default function BusinessDaysTool() {
 
   if (isValidBetween && start <= end) {
     const years = new Set<number>();
-    years.add(start.getFullYear());
-    years.add(end.getFullYear());
+    for (let y = start.getFullYear(); y <= end.getFullYear(); y++) years.add(y);
 
     const holidayMap = new Map<string, string>();
     years.forEach(y => {
@@ -94,7 +94,7 @@ export default function BusinessDaysTool() {
     while (cur <= end) {
       totalCalendarDays++;
       const dayOfWeek = cur.getDay();
-      const curStr = cur.toISOString().split('T')[0];
+      const curStr = toDateInput(cur);
 
       if (dayOfWeek !== 0 && dayOfWeek !== 6) {
         if (holidayMap.has(curStr)) {
@@ -127,7 +127,7 @@ export default function BusinessDaysTool() {
       }
 
       const dayOfWeek = cur.getDay();
-      const curStr = cur.toISOString().split('T')[0];
+      const curStr = toDateInput(cur);
 
       if (dayOfWeek !== 0 && dayOfWeek !== 6) {
         if (holidayMap.has(curStr)) {

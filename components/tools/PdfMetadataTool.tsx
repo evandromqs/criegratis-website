@@ -12,6 +12,7 @@ import {
   Edit2,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 interface MetadataState {
@@ -52,8 +53,8 @@ export default function PdfMetadataTool() {
     setDownloadUrl(null);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdfDoc = await PDFDocument.load(buffer);
 
       setMeta({
         title: pdfDoc.getTitle() || "",
@@ -67,7 +68,7 @@ export default function PdfMetadataTool() {
       });
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar os metadados do documento.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar os metadados do documento."));
       setFile(null);
     }
   };
@@ -92,8 +93,8 @@ export default function PdfMetadataTool() {
     setError(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdfDoc = await PDFDocument.load(buffer);
 
       pdfDoc.setTitle(meta.title);
       pdfDoc.setAuthor(meta.author);
@@ -108,7 +109,7 @@ export default function PdfMetadataTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao salvar os novos metadados.");
+      setError(pdfErrorMessage(err, "Erro ao salvar os novos metadados."));
     } finally {
       setIsProcessing(false);
     }

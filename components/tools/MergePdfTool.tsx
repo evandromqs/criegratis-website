@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 
 interface PdfItem {
   id: string;
@@ -40,8 +41,8 @@ export default function MergePdfTool() {
         let pageCount = undefined;
 
         try {
-          const buffer = await file.arrayBuffer();
-          const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+          const buffer = await readPdfBytes(file);
+          const doc = await PDFDocument.load(buffer);
           pageCount = doc.getPageCount();
         } catch (e) {
           console.warn("Não foi possível pré-carregar páginas do PDF:", e);
@@ -93,8 +94,8 @@ export default function MergePdfTool() {
       const mergedPdf = await PDFDocument.create();
 
       for (const item of pdfList) {
-        const arrayBuffer = await item.file.arrayBuffer();
-        const pdf = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+        const arrayBuffer = await readPdfBytes(item.file);
+        const pdf = await PDFDocument.load(arrayBuffer);
         const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
         copiedPages.forEach((page) => mergedPdf.addPage(page));
       }
@@ -109,7 +110,7 @@ export default function MergePdfTool() {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error("Erro ao juntar PDFs:", err);
-      alert("Ocorreu um erro ao processar os arquivos PDF. Verifique se os arquivos não estão protegidos por senha.");
+      alert(pdfErrorMessage(err, "Ocorreu um erro ao processar os arquivos PDF. Verifique se os arquivos não estão protegidos por senha."));
     } finally {
       setIsMerging(false);
     }

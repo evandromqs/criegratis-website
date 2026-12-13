@@ -11,6 +11,7 @@ import {
   Layers,
 } from "lucide-react";
 import { PDFDocument, PDFTextField } from "pdf-lib";
+import { pdfErrorMessage, readPdfBytes } from "@/lib/pdf";
 import FileDropzone from "@/components/FileDropzone";
 
 interface FormFieldItem {
@@ -40,8 +41,8 @@ export default function FillPdfFormTool() {
     setIsProcessing(true);
 
     try {
-      const buffer = await selectedFile.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(selectedFile);
+      const pdfDoc = await PDFDocument.load(buffer);
       const form = pdfDoc.getForm();
       const formFields = form.getFields();
 
@@ -71,7 +72,7 @@ export default function FillPdfFormTool() {
       }
     } catch (err) {
       console.error(err);
-      setError("Não foi possível carregar os campos do PDF.");
+      setError(pdfErrorMessage(err, "Não foi possível carregar os campos do PDF."));
     } finally {
       setIsProcessing(false);
     }
@@ -89,8 +90,8 @@ export default function FillPdfFormTool() {
     setError(null);
 
     try {
-      const buffer = await file.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(buffer, { ignoreEncryption: true });
+      const buffer = await readPdfBytes(file);
+      const pdfDoc = await PDFDocument.load(buffer);
 
       if (hasAcroForm) {
         const form = pdfDoc.getForm();
@@ -134,7 +135,7 @@ export default function FillPdfFormTool() {
       setDownloadUrl(url);
     } catch (err) {
       console.error(err);
-      setError("Erro ao preencher e gerar o PDF.");
+      setError(pdfErrorMessage(err, "Erro ao preencher e gerar o PDF."));
     } finally {
       setIsProcessing(false);
     }
