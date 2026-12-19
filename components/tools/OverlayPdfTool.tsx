@@ -354,12 +354,20 @@ export default function OverlayPdfTool() {
           </div>
 
           {!docFile ? (
-            <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50/20 transition-all text-center group">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files?.[0];
+                if (f && f.type === "application/pdf") handleDocSelect(f);
+              }}
+              className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50/20 transition-all text-center group"
+            >
               <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-3 group-hover:scale-105 transition-transform">
                 <FileText className="w-6 h-6" />
               </div>
               <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                Selecione o PDF do Documento Base
+                Selecione ou arraste o PDF do Documento Base
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Formatos aceitos: PDF (máx. 50MB)
@@ -418,12 +426,20 @@ export default function OverlayPdfTool() {
           </div>
 
           {!stampFile ? (
-            <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all text-center group">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const f = e.dataTransfer.files?.[0];
+                if (f && (f.type === "application/pdf" || /^image\/(png|jpeg|webp)$/.test(f.type))) handleStampSelect(f);
+              }}
+              className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/20 transition-all text-center group"
+            >
               <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3 group-hover:scale-105 transition-transform">
                 <ImageIcon className="w-6 h-6" />
               </div>
               <span className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                Selecione o Timbre ou Logotipo
+                Selecione ou arraste o Timbre ou Logotipo
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Aceita: <strong>PNG (com transparência), JPG, WebP</strong> ou <strong>PDF A4</strong>
@@ -757,6 +773,11 @@ export default function OverlayPdfTool() {
           )}
         </button>
       </div>
+      {(!docFile || !stampFile) && (
+        <p className="text-center text-xs font-medium text-slate-500 dark:text-slate-400" role="status">
+          {!docFile && !stampFile ? "Falta selecionar o documento e o timbre." : !docFile ? "Falta selecionar o documento base." : "Falta selecionar o timbre ou logotipo."}
+        </p>
+      )}
 
       {/* Área de Resultado & Pré-visualizador Integrado */}
       {downloadUrl && (

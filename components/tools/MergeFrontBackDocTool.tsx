@@ -22,9 +22,27 @@ export default function MergeFrontBackDocTool() {
   const [downloadNoticeOpen, setDownloadNoticeOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
 
+  const [dragSide, setDragSide] = useState<"front" | "back" | null>(null);
+
   const handleFile = (side: "front" | "back", e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (file) applyFile(side, file);
+  };
+
+  const handleDrop = (side: "front" | "back", e: React.DragEvent) => {
+    e.preventDefault();
+    setDragSide(null);
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) applyFile(side, file);
+  };
+
+  const dropProps = (side: "front" | "back") => ({
+    onDragOver: (e: React.DragEvent) => { e.preventDefault(); setDragSide(side); },
+    onDragLeave: () => setDragSide(null),
+    onDrop: (e: React.DragEvent) => handleDrop(side, e),
+  });
+
+  const applyFile = (side: "front" | "back", file: File) => {
     const url = URL.createObjectURL(file);
     setDownloadUrl(null);
     if (side === "front") {
@@ -135,8 +153,14 @@ export default function MergeFrontBackDocTool() {
               </button>
             </div>
           ) : (
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition-colors">
-              <Upload className="w-4 h-4" /> Selecionar Frente
+            <label
+              {...dropProps("front")}
+              className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 cursor-pointer transition-colors ${dragSide === "front" ? "border-blue-600 bg-blue-50/60 dark:bg-blue-950/30" : "border-transparent hover:border-blue-400"}`}
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                <Upload className="w-4 h-4" /> Selecionar Frente
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">ou arraste a foto para cá</span>
               <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFile("front", e)} />
             </label>
           )}
@@ -158,8 +182,14 @@ export default function MergeFrontBackDocTool() {
               </button>
             </div>
           ) : (
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition-colors">
-              <Upload className="w-4 h-4" /> Selecionar Verso
+            <label
+              {...dropProps("back")}
+              className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 cursor-pointer transition-colors ${dragSide === "back" ? "border-blue-600 bg-blue-50/60 dark:bg-blue-950/30" : "border-transparent hover:border-blue-400"}`}
+            >
+              <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+                <Upload className="w-4 h-4" /> Selecionar Verso
+              </span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">ou arraste a foto para cá</span>
               <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFile("back", e)} />
             </label>
           )}
@@ -242,6 +272,11 @@ export default function MergeFrontBackDocTool() {
         <ArrowLeftRight className="w-4 h-4" />
         {isGenerating ? "Gerando arquivo..." : `Juntar Frente e Verso em ${format.toUpperCase()}`}
       </button>
+      {(!frontUrl || !backUrl) && (
+        <p className="text-center text-xs font-medium text-slate-500 dark:text-slate-400" role="status">
+          {!frontUrl && !backUrl ? "Falta selecionar a frente e o verso." : !frontUrl ? "Falta selecionar a frente." : "Falta selecionar o verso."}
+        </p>
+      )}
 
       {resultModalOpen &&
         downloadUrl &&
