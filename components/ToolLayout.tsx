@@ -93,6 +93,22 @@ export default function ToolLayout({ tool, children, showSupportCard = true }: T
             </section>
           )}
 
+          {/* Guia editorial (opcional) */}
+          {tool.article && tool.article.length > 0 && (
+            <article className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-6 sm:p-8 shadow-sm space-y-6">
+              {tool.article.map((sec, idx) => (
+                <section key={idx} className="space-y-2.5">
+                  <h2 className="text-lg font-bold text-[#0F172A] dark:text-white sm:text-xl">{sec.heading}</h2>
+                  {sec.paragraphs.map((p, i) => (
+                    <p key={i} className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+                      {p}
+                    </p>
+                  ))}
+                </section>
+              ))}
+            </article>
+          )}
+
           {/* Recursos Principais */}
           {tool.features && tool.features.length > 0 && (
             <section className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-6 sm:p-8 shadow-sm">

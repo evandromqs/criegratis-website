@@ -88,6 +88,54 @@ export default function AboutPage() {
             Hoje já reunimos <strong>{TOOLS_COUNT} ferramentas gratuitas</strong> nas áreas de PDF, Imagem e Foto (incluindo Foto 3x4 e Passaporte), Documentos e Negócios (como Folha Timbrada, Orçamentos e Recibos), Calculadoras e Utilitários para Desenvolvedores. Estamos expandindo para completar <strong>100 ferramentas</strong> com novos geradores para autônomos, lojistas, estudantes e profissionais.
           </p>
         </section>
+
+        <section className="space-y-3 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#0F172A]">Quem está por trás do Crie Grátis</h2>
+          <p className="text-[#475569]">
+            O Crie Grátis é criado e mantido por <strong>Evandro Mqs</strong>, desenvolvedor que cria sites, aplicativos e sistemas para pequenos e médios negócios, entre eles lojas virtuais, catálogos e aplicativos para celular. As ferramentas daqui nasceram da mesma ideia do trabalho dele: resolver tarefas do dia a dia com soluções rápidas, simples e sem complicação.
+          </p>
+          <p className="text-[#475569]">
+            Ele é responsável pelo desenvolvimento das ferramentas e pelo conteúdo do site. Você pode conhecer o restante do trabalho, incluindo outros projetos no ar, em{" "}
+            <a href="https://evandromqs.site" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#2563EB] hover:underline">
+              evandromqs.site
+            </a>
+            . Sugestões, correções e dúvidas sobre o Crie Grátis chegam diretamente a ele pela página de <a href="/contato" className="font-semibold text-[#2563EB] hover:underline">contato</a>.
+          </p>
+        </section>
+
+        <section className="space-y-3 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#0F172A]">Como as ferramentas funcionam</h2>
+          <p className="text-[#475569]">
+            A maior parte das ferramentas do Crie Grátis roda inteira no seu navegador. Quando você comprime uma imagem, junta PDFs ou gera um documento, o arquivo é lido e processado no seu computador ou celular, e o resultado é baixado direto para o seu aparelho. Isso significa que fotos de documentos, contratos e currículos não precisam passar por um servidor nosso.
+          </p>
+          <p className="text-[#475569]">
+            Por isso, as ferramentas também funcionam bem em conexões lentas depois que a página carrega, e você pode usar o mesmo resultado quantas vezes quiser. Algumas funções mais pesadas, como OCR e conversão de arquivos grandes, dependem do desempenho do seu aparelho e podem levar mais tempo em celulares antigos.
+          </p>
+        </section>
+
+        <section className="space-y-3 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#0F172A]">Compromisso com a qualidade</h2>
+          <p className="text-[#475569]">
+            Cada ferramenta tem uma página com explicação de uso, perguntas frequentes e avisos sobre o que ela faz e o que não faz. Quando um assunto envolve regras externas, como Correios, normas da ABNT ou contratos, deixamos claro que o resultado é um ponto de partida e que vale conferir as regras vigentes da instituição envolvida.
+          </p>
+          <p className="text-[#475569]">
+            As ferramentas de documentos, como contratos, recibos e declarações, geram modelos simples e não substituem a orientação de um profissional. O conteúdo do blog explica o passo a passo de tarefas do dia a dia e é revisado quando recebemos correções.
+          </p>
+        </section>
+
+        <section className="space-y-3 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#0F172A]">Como o projeto é mantido</h2>
+          <p className="text-[#475569]">
+            O Crie Grátis é um projeto independente. Os custos de hospedagem e de desenvolvimento podem ser cobertos por apoio voluntário de quem usa as ferramentas e, quando houver, por anúncios discretos exibidos fora das áreas de uso das ferramentas. Nenhuma ferramenta exige pagamento nem cadastro.
+          </p>
+        </section>
+
+        <section className="space-y-3 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-xl font-bold text-[#0F172A]">Fale com a gente</h2>
+          <p className="text-[#475569]">
+            Encontrou um erro, tem uma ideia de ferramenta ou uma dúvida sobre privacidade? Visite a página de <a href="/contato" className="font-semibold text-[#2563EB] hover:underline">contato</a>, leia a <a href="/privacidade" className="font-semibold text-[#2563EB] hover:underline">Política de Privacidade</a> e os <a href="/termos" className="font-semibold text-[#2563EB] hover:underline">Termos de Uso</a>, ou acompanhe as próximas ferramentas no <a href="/roadmap" className="font-semibold text-[#2563EB] hover:underline">roadmap</a>.
+          </p>
+        </section>
       </div>
     </div>
   );

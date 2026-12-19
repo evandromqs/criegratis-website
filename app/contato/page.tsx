@@ -197,6 +197,51 @@ export default function ContactPage() {
           </form>
         )}
       </div>
+
+      {/* Orientações de contato */}
+      <section className="rounded-3xl border border-[#E2E8F0] dark:border-[#334155] bg-white dark:bg-[#1E293B] p-6 sm:p-8 shadow-xs space-y-6">
+        <div className="space-y-2">
+          <h2 className="text-lg font-bold text-[#0F172A] dark:text-white">Sobre o que você pode falar com a gente</h2>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            O Crie Grátis é um projeto independente. As mensagens enviadas para o e-mail oficial ajudam a corrigir problemas e a decidir quais ferramentas criar ou melhorar.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">Dúvidas de uso</h3>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            Se uma ferramenta não fez o que você esperava, conte qual foi o arquivo ou o dado usado e o resultado obtido. Cada página de ferramenta também tem uma seção de perguntas frequentes que pode resolver a dúvida rapidamente.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">Relatar um erro</h3>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            Para ajudar a encontrar o problema, informe o endereço da página, o aparelho (computador ou celular), o navegador e o que aconteceu. Não envie documentos pessoais, senhas ou arquivos com dados sensíveis: uma descrição do que você fez já basta.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">Sugerir uma ferramenta</h3>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            Diga qual tarefa você precisa resolver e em que situação. Descrever o problema ajuda mais do que citar o nome de um programa que você já conhece. Você também pode acompanhar o que está sendo planejado na página de roadmap.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">Privacidade e dados</h3>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            As ferramentas processam seus arquivos no próprio navegador. Para dúvidas sobre cookies, estatísticas de acesso ou sobre como tratamos dados, consulte a Política de Privacidade ou escreva para o mesmo e-mail oficial.
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">Parcerias e outros assuntos</h3>
+          <p className="text-sm leading-relaxed text-[#475569] dark:text-[#94A3B8]">
+            Propostas de parceria, pedidos de correção de conteúdo e outros assuntos também podem ser enviados para o e-mail oficial. Informe no assunto do que se trata para facilitar a leitura.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

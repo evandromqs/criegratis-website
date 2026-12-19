@@ -21,6 +21,8 @@ export interface ToolInfo {
   usageSteps: string[];
   features: string[];
   faqs: FAQItem[];
+  /** Guia editorial opcional exibido abaixo da ferramenta (seções com título e parágrafos). */
+  article?: { heading: string; paragraphs: string[] }[];
   isPopular?: boolean;
 }
 
