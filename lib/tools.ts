@@ -1,4 +1,5 @@
 import { NEW_TOOLS } from "./new-tools";
+import { TOOL_ARTICLES } from "./tool-articles";
 
 export interface FAQItem {
   question: string;
@@ -174,7 +175,7 @@ export const TOOLS: ToolInfo[] = [
     icon: "Percent",
     href: "/calculadora-de-porcentagem",
     metaTitle: "Calculadora de Porcentagem Fácil e Rápida | CrieGrátis",
-    metaDescription: "Calcule porcentagem de um valor, aumento, desconto e variação percentual entre dois números sem complicações.",
+    metaDescription: "Calcule porcentagem de um valor, aumento, desconto e variação percentual entre dois números, com resultado imediato e fórmulas explicadas.",
     h1: "Calculadora de Porcentagem",
     badge: "Essencial",
     isPopular: true,
@@ -2528,7 +2529,11 @@ export const TOOLS: ToolInfo[] = [
 ];
 
 export function getToolBySlug(slug: string): ToolInfo | undefined {
-  return TOOLS.find((tool) => tool.slug === slug);
+  const tool = TOOLS.find((t) => t.slug === slug);
+  if (!tool) return undefined;
+  if (tool.article) return tool;
+  const extra = TOOL_ARTICLES[slug];
+  return extra ? { ...tool, article: extra } : tool;
 }
 
 export function getToolsByCategory(category: string): ToolInfo[] {

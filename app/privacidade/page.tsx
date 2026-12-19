@@ -81,6 +81,41 @@ export default function PrivacyPage() {
         </section>
 
         <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-lg font-bold text-[#0F172A]">Armazenamento local no seu navegador</h2>
+          <p className="text-[#475569]">
+            Para lembrar suas preferências, o site usa o armazenamento local do navegador (localStorage) para guardar informações como tema claro ou escuro, idioma, ferramentas favoritas e a sua escolha no aviso de cookies. Esses dados ficam no seu aparelho e não são enviados para nossos servidores. Você pode apagá-los a qualquer momento limpando os dados do site nas configurações do navegador.
+          </p>
+        </section>
+
+        <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-lg font-bold text-[#0F172A]">Mensagens enviadas pela página de contato</h2>
+          <p className="text-[#475569]">
+            O formulário da página de contato abre o seu aplicativo de e-mail com a mensagem preenchida, e o envio é feito por você. Os dados que você escrever (nome, e-mail de resposta e mensagem) são recebidos por e-mail e usados apenas para responder ao seu contato, e podem ser apagados a seu pedido.
+          </p>
+        </section>
+
+        <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-lg font-bold text-[#0F172A]">Responsável pelo site</h2>
+          <p className="text-[#475569]">
+            O Crie Grátis é mantido por Evandro Mqs (<a href="https://evandromqs.site" target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-semibold hover:underline">evandromqs.site</a>), responsável pelas decisões sobre o tratamento dos dados descritos nesta política. O contato é feito pelo e-mail oficial indicado abaixo.
+          </p>
+        </section>
+
+        <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-lg font-bold text-[#0F172A]">Crianças e adolescentes</h2>
+          <p className="text-[#475569]">
+            O site não é direcionado a crianças e não coleta intencionalmente dados pessoais de menores de 18 anos. Se você é responsável por um menor e acredita que ele nos enviou informações, entre em contato para que possamos removê-las.
+          </p>
+        </section>
+
+        <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
+          <h2 className="text-lg font-bold text-[#0F172A]">Links para outros sites e alterações desta política</h2>
+          <p className="text-[#475569]">
+            O Crie Grátis pode apontar para sites de terceiros, que têm suas próprias políticas de privacidade e sobre os quais não temos controle. Esta política pode ser atualizada para refletir mudanças no site ou na legislação, e a data da última atualização aparece no topo da página.
+          </p>
+        </section>
+
+        <section className="space-y-2 pt-4 border-t border-[#F1F5F9]">
           <h2 className="text-lg font-bold text-[#0F172A]">4. Direitos do Usuário (LGPD)</h2>
           <p className="text-[#475569]">
             Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar esclarecimentos, revisão ou exclusão de quaisquer dados eventualmente tratados por meio dos nossos canais de atendimento, bem como gerenciar suas preferências de cookies no banner de consentimento do site.

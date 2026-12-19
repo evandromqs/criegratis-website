@@ -20,7 +20,7 @@ Use um logotipo legível, o nome da organização e, se fizer sentido, uma linha
 Para uso frequente, guarde uma cópia original e preencha o documento em outro editor. Se o logotipo contiver letras pequenas, teste uma impressão: o que parece legível na tela pode ficar apertado no papel.`,
   },
   {
-    slug: "como-numerar-paginas-pdf-online", title: "Como Numerar Páginas de um PDF sem Alterar o Conteúdo", description: "Adicione números no rodapé de contratos, apostilas e propostas, com posição e início configuráveis.", category: "PDF e documentos", toolName: "Numerar Páginas de PDF", toolHref: "/numerar-paginas-pdf", summary: "A numeração facilita referência a cláusulas e páginas; confira as margens antes de enviar o documento.",
+    slug: "como-numerar-paginas-pdf-online", title: "Como Numerar Páginas de um PDF sem Alterar o Conteúdo", description: "Adicione números no rodapé de contratos, apostilas e propostas em PDF, com posição e número inicial configuráveis, direto no seu navegador.", category: "PDF e documentos", toolName: "Numerar Páginas de PDF", toolHref: "/numerar-paginas-pdf", summary: "A numeração facilita referência a cláusulas e páginas; confira as margens antes de enviar o documento.",
     content: `## Quando numerar o PDF?
 Em propostas, apostilas e contratos, dizer “veja a página 7” é mais claro do que pedir para procurar um trecho. A numeração adicionada ao PDF permanece no arquivo baixado e também aparece na impressão.
 
@@ -36,7 +36,7 @@ Confira se o rodapé já contém texto, assinatura ou carimbo. Um número novo p
 O texto e as imagens originais não são substituídos. A ferramenta acrescenta apenas um número em cada página. Em documentos que serão impressos frente e verso, faça uma prova para conferir se o rodapé não fica muito próximo da borda.`,
   },
   {
-    slug: "como-colocar-marca-dagua-pdf", title: "Como Colocar Marca d'Água em PDF: Rascunho e Confidencial", description: "Inclua uma marca textual semitransparente em todas as páginas de um PDF e escolha uma aparência legível.", category: "PDF e documentos", toolName: "Marca d'Água em PDF", toolHref: "/marca-dagua-pdf", summary: "Uma marca visual indica o estado do documento, mas não impede cópias nem substitui proteção por senha.",
+    slug: "como-colocar-marca-dagua-pdf", title: "Como Colocar Marca d'Água em PDF: Rascunho e Confidencial", description: "Inclua uma marca d'água de texto semitransparente em todas as páginas de um PDF e aprenda a escolher cor, tamanho e opacidade sem atrapalhar a leitura.", category: "PDF e documentos", toolName: "Marca d'Água em PDF", toolHref: "/marca-dagua-pdf", summary: "Uma marca visual indica o estado do documento, mas não impede cópias nem substitui proteção por senha.",
     content: `## Para que serve uma marca d'água?
 Palavras como RASCUNHO, CÓPIA ou CONFIDENCIAL ajudam quem recebe a identificar rapidamente o propósito de uma versão. Em uma proposta interna, por exemplo, o aviso evita que uma versão preliminar seja confundida com a final.
 
@@ -52,7 +52,7 @@ Escolha uma cor discreta e opacidade moderada. Uma marca muito escura esconde o 
 A marca é inserida em todas as páginas. Ela é apenas visual: não impede que alguém copie, edite ou encaminhe o arquivo. Para restringir abertura, considere também uma senha e um canal adequado de compartilhamento.`,
   },
   {
-    slug: "como-converter-pagina-pdf-jpg-png", title: "Como Converter uma Página de PDF em JPG ou PNG", description: "Transforme uma página de PDF em imagem para apresentações, mensagens ou formulários que não aceitam PDF.", category: "PDF e imagens", toolName: "PDF para JPG ou PNG", toolHref: "/pdf-para-jpg", summary: "JPG costuma gerar arquivos menores para fotos; PNG preserva melhor bordas e capturas com texto pequeno.",
+    slug: "como-converter-pagina-pdf-jpg-png", title: "Como Converter uma Página de PDF em JPG ou PNG", description: "Transforme uma página de PDF em imagem JPG ou PNG para apresentações, mensagens ou formulários que não aceitam PDF, e saiba qual formato escolher.", category: "PDF e imagens", toolName: "PDF para JPG ou PNG", toolHref: "/pdf-para-jpg", summary: "JPG costuma gerar arquivos menores para fotos; PNG preserva melhor bordas e capturas com texto pequeno.",
     content: `## Quando uma imagem ajuda?
 Às vezes um formulário aceita apenas JPG ou PNG, ou você precisa inserir uma página de PDF em uma apresentação. Converter a página em imagem resolve esse formato de entrega sem alterar o PDF original.
 
@@ -68,7 +68,7 @@ JPG costuma ser menor e funciona bem para páginas com fotografias. PNG pode man
 Ao converter, o texto vira pixels e deixa de ser selecionável. Para contratos e documentos que exigem pesquisa no texto, mantenha o PDF original. Se o destino impõe limite de tamanho, comece pela resolução padrão e aumente apenas se a leitura ficar ruim.`,
   },
   {
-    slug: "como-escrever-em-pdf-sem-campos", title: "Como Escrever em um PDF que Não Tem Campos para Preencher", description: "Acrescente texto a um PDF comum, posicionando a anotação na página correta sem recriar o documento.", category: "PDF e documentos", toolName: "Adicionar Texto em PDF", toolHref: "/adicionar-texto-pdf", summary: "Adicionar texto por cima da página é diferente de editar palavras que já fazem parte do PDF.",
+    slug: "como-escrever-em-pdf-sem-campos", title: "Como Escrever em um PDF que Não Tem Campos para Preencher", description: "Acrescente texto a um PDF comum, posicionando a anotação na página e no local certos, sem precisar recriar o documento do zero.", category: "PDF e documentos", toolName: "Adicionar Texto em PDF", toolHref: "/adicionar-texto-pdf", summary: "Adicionar texto por cima da página é diferente de editar palavras que já fazem parte do PDF.",
     content: `## Por que alguns PDFs não aceitam digitação?
 Muitos arquivos são apenas páginas estáticas. Diferentemente de um formulário preenchível, não há campos em que clicar e escrever. Nesse caso, você pode acrescentar texto sobre a página, como nome, data ou uma observação.
 
@@ -84,7 +84,7 @@ Escolha a página, digite um trecho curto e ajuste as distâncias a partir do to
 O texto original não é removido nem reescrito. Para corrigir uma frase já existente, o ideal é editar o arquivo de origem ou solicitar uma versão corrigida do PDF.`,
   },
   {
-    slug: "como-ajustar-pdf-para-a4-impressao", title: "Como Ajustar um PDF para Folha A4 sem Distorcer", description: "Centralize páginas de tamanhos diferentes em A4, mantendo as proporções e escolhendo margens para impressão.", category: "PDF e impressão", toolName: "Ajustar PDF para A4", toolHref: "/ajustar-pdf-a4", summary: "Escala proporcional evita esticar logos e letras, mas pode deixar espaços brancos nas laterais.",
+    slug: "como-ajustar-pdf-para-a4-impressao", title: "Como Ajustar um PDF para Folha A4 sem Distorcer", description: "Centralize páginas de tamanhos diferentes em A4, mantendo as proporções e escolhendo as margens, para que o PDF saia certo na impressão.", category: "PDF e impressão", toolName: "Ajustar PDF para A4", toolHref: "/ajustar-pdf-a4", summary: "Escala proporcional evita esticar logos e letras, mas pode deixar espaços brancos nas laterais.",
     content: `## Por que um PDF imprime cortado?
 O arquivo pode ter sido criado em tamanho Carta, etiqueta, slide ou medida personalizada. Ao mandar imprimir em A4, o visualizador pode cortar a borda ou ampliar automaticamente o conteúdo.
 
@@ -100,7 +100,7 @@ A ferramenta coloca cada página original no centro de uma página A4 e altera a
 Na hora de imprimir, selecione A4 e confira as opções de escala da impressora. Se o arquivo já foi ajustado, uma segunda opção de “ajustar à página” pode reduzir tudo novamente.`,
   },
   {
-    slug: "como-imprimir-foto-3x4-folha-a4", title: "Como Imprimir Várias Fotos 3x4 em uma Folha A4", description: "Ajuste o corte da foto e monte um PDF A4 com cópias de 3 × 4 cm prontas para imprimir e recortar.", category: "Foto 3x4", toolName: "Foto 3x4 em Folha A4", toolHref: "/foto-3x4-folha-a4", summary: "O tamanho no papel depende da escala de impressão: use 100% e evite ajustar à página.",
+    slug: "como-imprimir-foto-3x4-folha-a4", title: "Como Imprimir Várias Fotos 3x4 em uma Folha A4", description: "Ajuste o corte da foto e monte um PDF A4 com cópias de 3 × 4 cm prontas para imprimir e recortar, e veja como conferir o tamanho depois de impresso.", category: "Foto 3x4", toolName: "Foto 3x4 em Folha A4", toolHref: "/foto-3x4-folha-a4", summary: "O tamanho no papel depende da escala de impressão: use 100% e evite ajustar à página.",
     content: `## A foto precisa medir 3 × 4 cm no papel
 Ter uma imagem na proporção 3:4 não basta. Ela também precisa ser colocada na folha com 30 × 40 mm e impressa no tamanho real. Programas que ampliam a página automaticamente podem mudar a medida.
 
@@ -115,7 +115,7 @@ Na caixa de impressão, escolha **tamanho real** ou **100%**, sem “ajustar à 
 Cada órgão ou cadastro pode ter exigências próprias sobre fundo, expressão, data e tamanho. A ferramenta organiza e dimensiona as cópias; ela não verifica automaticamente se a foto atende a um edital.`,
   },
   {
-    slug: "foto-3x4-inscricao-limite-kb", title: "Como Preparar Foto 3x4 Digital com Limite de 200 KB", description: "Corte a foto em 3x4, ajuste o arquivo JPG ao limite em KB e confira os requisitos do formulário.", category: "Foto 3x4", toolName: "Foto 3x4 para Inscrição", toolHref: "/foto-3x4-para-inscricao", summary: "Uma foto pode ter o enquadramento correto e ainda ser recusada por tamanho de arquivo, formato ou regra do cadastro.",
+    slug: "foto-3x4-inscricao-limite-kb", title: "Como Preparar Foto 3x4 Digital com Limite de 200 KB", description: "Corte a foto em 3x4, ajuste o arquivo JPG ao limite em KB e confira os requisitos do formulário de inscrição antes de enviar.", category: "Foto 3x4", toolName: "Foto 3x4 para Inscrição", toolHref: "/foto-3x4-para-inscricao", summary: "Uma foto pode ter o enquadramento correto e ainda ser recusada por tamanho de arquivo, formato ou regra do cadastro.",
     content: `## Medida física e tamanho do arquivo são coisas diferentes
 “Foto 3x4” descreve a proporção ou a dimensão exigida para impressão. “Até 200 KB” é o limite do arquivo enviado. Você precisa conferir ambos, além do formato aceito pelo formulário.
 
@@ -130,7 +130,7 @@ Para caber no limite, a ferramenta reduz primeiro a qualidade e, se necessário,
 Confira também a largura e a altura em pixels exigidas pelo edital. Um arquivo abaixo do limite em KB ainda pode ser recusado se as dimensões ou o fundo não estiverem corretos.`,
   },
   {
-    slug: "criar-assinatura-png-transparente", title: "Como Criar uma Assinatura PNG com Fundo Transparente", description: "Desenhe com mouse ou dedo e baixe uma imagem de assinatura para inserir em documentos e apresentações.", category: "Assinatura", toolName: "Criar Assinatura PNG", toolHref: "/criar-assinatura-png", summary: "Uma imagem de assinatura é prática para compor documentos, mas não é uma assinatura digital certificada.",
+    slug: "criar-assinatura-png-transparente", title: "Como Criar uma Assinatura PNG com Fundo Transparente", description: "Desenhe com o mouse ou o dedo e baixe uma imagem de assinatura com fundo transparente para inserir em documentos, PDFs e apresentações.", category: "Assinatura", toolName: "Criar Assinatura PNG", toolHref: "/criar-assinatura-png", summary: "Uma imagem de assinatura é prática para compor documentos, mas não é uma assinatura digital certificada.",
     content: `## Para que serve o PNG transparente?
 Um arquivo PNG com fundo transparente mostra apenas o traço. Assim, ele pode ser colocado sobre uma linha de assinatura em uma apresentação ou documento sem criar um retângulo branco ao redor.
 
@@ -145,7 +145,7 @@ Guarde a imagem com cuidado: qualquer pessoa que tenha acesso ao arquivo pode re
 Esta imagem não oferece identificação verificada, certificado digital nem prova criptográfica de autoria. Se o destinatário exigir um método específico de assinatura, siga essa exigência.`,
   },
   {
-    slug: "rg-frente-verso-mesma-folha-pdf", title: "Como Colocar Frente e Verso do RG na Mesma Folha PDF", description: "Reúna duas fotos de um documento em uma única folha A4 para enviar ou imprimir, verificando a legibilidade.", category: "Documentos", toolName: "Frente e Verso em PDF", toolHref: "/documento-frente-verso-pdf", summary: "Uma página com os dois lados pode facilitar o envio, desde que o órgão ou formulário aceite esse formato.",
+    slug: "rg-frente-verso-mesma-folha-pdf", title: "Como Colocar Frente e Verso do RG na Mesma Folha PDF", description: "Reúna as duas fotos de um documento em uma única folha A4 para enviar ou imprimir, e veja como garantir que tudo fique legível.", category: "Documentos", toolName: "Frente e Verso em PDF", toolHref: "/documento-frente-verso-pdf", summary: "Uma página com os dois lados pode facilitar o envio, desde que o órgão ou formulário aceite esse formato.",
     content: `## Antes de montar o arquivo
 Leia o pedido de quem receberá o documento. Alguns sistemas querem frente e verso no mesmo arquivo; outros pedem imagens separadas ou duas páginas. A montagem em uma folha A4 serve apenas quando esse formato é aceito.
 
@@ -204,7 +204,7 @@ Sempre que você envia um produto pelos Correios ou transportadora sem Nota Fisc
   {
     slug: "como-fazer-curriculo-pdf-aprovado-ats",
     title: "Como Fazer um Currículo em PDF Aprovado por Sistemas ATS",
-    description: "Entenda o que são sistemas ATS e como montar um currículo em PDF limpo, legível e sem erros de formatação.",
+    description: "Entenda o que são sistemas ATS e como montar um currículo em PDF limpo, legível e sem erros de formatação, usando as palavras-chave da vaga.",
     category: "Carreira e documentos",
     toolName: "Gerador de Currículo em PDF",
     toolHref: "/gerador-curriculo-pdf",
@@ -242,7 +242,7 @@ Preencha nosso Gerador de Contrato de Prestação de Serviços, baixe o PDF e en
   {
     slug: "como-fazer-capa-folha-rosto-abnt-pdf",
     title: "Como Fazer Capa e Folha de Rosto ABNT em PDF sem Sofrer no Word",
-    description: "Gere capa e folha de rosto já com as margens e alinhamentos das normas ABNT e junte ao seu trabalho em PDF.",
+    description: "Gere capa e folha de rosto com margens e alinhamentos das normas ABNT, confira cada elemento obrigatório e junte ao seu trabalho em PDF.",
     category: "Estudos e acadêmico",
     toolName: "Gerador de Capa ABNT",
     toolHref: "/capa-abnt-pdf",
@@ -294,7 +294,7 @@ Quando você já exportou um orçamento, laudo ou contrato de outro sistema e qu
   {
     slug: "como-fazer-recibo-pagamento-simples-validade",
     title: "Como Fazer um Recibo de Pagamento Simples com Validade",
-    description: "Saiba quais informações são obrigatórias em um recibo de pagamento e gere o PDF pronto para assinar.",
+    description: "Saiba quais informações um recibo de pagamento simples precisa ter, como guardá-lo como comprovante e gere o PDF pronto para assinar.",
     category: "Negócios e vendas",
     toolName: "Gerador de Recibo PDF",
     toolHref: "/gerador-recibo-declaracao-pdf",

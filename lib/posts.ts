@@ -1,4 +1,5 @@
 import { NEW_POSTS } from "./new-posts";
+import { POST_EXTRAS } from "./post-extras";
 
 export interface BlogPost {
   slug: string;
@@ -334,7 +335,7 @@ Nascemos com a missão de democratizar ferramentas de alta utilidade, mantendo-a
   {
     slug: "como-criar-link-whatsapp-com-mensagem-personalizada",
     title: "Como Criar Link de WhatsApp com Mensagem Personalizada para Vendas e Instagram",
-    description: "Aprenda o passo a passo para gerar links diretos para o WhatsApp com mensagem pré-definida sem precisar salvar o número na agenda. Ideal para bio do Instagram e anúncios.",
+    description: "Aprenda a gerar links diretos para o WhatsApp com mensagem pré-definida, sem salvar o número na agenda. Ideal para bio do Instagram e anúncios.",
     publishedAt: "07 de Outubro de 2026",
     readTime: "4 min de leitura",
     category: "Marketing & Vendas",
@@ -716,7 +717,7 @@ O padrão PDF suporta dois tipos de restrições:
   {
     slug: "como-remover-localizacao-gps-exif-de-fotos",
     title: "O Risco Oculto da Geolocalização: Como Apagar Dados EXIF de Fotos Antes de Postar",
-    description: "Você sabia que fotos tiradas no celular guardam as coordenadas exatas da sua residência? Veja como limpar metadados EXIF e preservar a privacidade da sua família.",
+    description: "Fotos de celular podem guardar a localização exata de onde foram tiradas. Veja como limpar os metadados EXIF e preservar a sua privacidade.",
     publishedAt: "07 de Outubro de 2026",
     readTime: "4 min de leitura",
     category: "Segurança & Privacidade",
@@ -1175,5 +1176,8 @@ Precisa emitir um **recibo de pagamento**, uma **declaração de residência** o
 ];
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
-  return BLOG_POSTS.find((p) => p.slug === slug);
+  const post = BLOG_POSTS.find((p) => p.slug === slug);
+  if (!post) return undefined;
+  const extra = POST_EXTRAS[slug];
+  return extra ? { ...post, content: post.content.trim() + "\n\n" + extra } : post;
 }
